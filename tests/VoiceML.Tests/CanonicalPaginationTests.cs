@@ -102,35 +102,35 @@ public sealed class CanonicalPaginationTests
         switch (product)
         {
             case "voice":
-            {
-                var first = await client.VoiceV1.IpRecords.ListAsync();
-                var second = await client.VoiceV1.IpRecords.NextPageAsync(first);
-                return (first.IpRecords.Single().Sid, second!.IpRecords.Single().Sid);
-            }
+                {
+                    var first = await client.VoiceV1.IpRecords.ListAsync();
+                    var second = await client.VoiceV1.IpRecords.NextPageAsync(first);
+                    return (first.IpRecords.Single().Sid, second!.IpRecords.Single().Sid);
+                }
             case "monitor":
-            {
-                var first = await client.MonitorAlerts.ListAsync();
-                var second = await client.MonitorAlerts.NextPageAsync(first);
-                return (first.Alerts.Single().Sid, second!.Alerts.Single().Sid);
-            }
+                {
+                    var first = await client.MonitorAlerts.ListAsync();
+                    var second = await client.MonitorAlerts.NextPageAsync(first);
+                    return (first.Alerts.Single().Sid, second!.Alerts.Single().Sid);
+                }
             case "pricing":
-            {
-                var first = await client.Pricing.V1.Voice.Countries.ListAsync();
-                var second = await client.Pricing.V1.Voice.Countries.NextPageAsync(first);
-                return (first.Countries.Single().IsoCountry, second!.Countries.Single().IsoCountry);
-            }
+                {
+                    var first = await client.Pricing.V1.Voice.Countries.ListAsync();
+                    var second = await client.Pricing.V1.Voice.Countries.NextPageAsync(first);
+                    return (first.Countries.Single().IsoCountry, second!.Countries.Single().IsoCountry);
+                }
             case "messaging":
-            {
-                var first = await client.MessagingV1.Services.ListAsync();
-                var second = await client.MessagingV1.Services.NextPageAsync(first);
-                return (first.Services.Single().Sid, second!.Services.Single().Sid);
-            }
+                {
+                    var first = await client.MessagingV1.Services.ListAsync();
+                    var second = await client.MessagingV1.Services.NextPageAsync(first);
+                    return (first.Services.Single().Sid, second!.Services.Single().Sid);
+                }
             case "conversations":
-            {
-                var first = await client.ConversationsV1.Conversations.ListAsync();
-                var second = await client.ConversationsV1.Conversations.NextPageAsync(first);
-                return (first.Conversations.Single().Sid, second!.Conversations.Single().Sid);
-            }
+                {
+                    var first = await client.ConversationsV1.Conversations.ListAsync();
+                    var second = await client.ConversationsV1.Conversations.NextPageAsync(first);
+                    return (first.Conversations.Single().Sid, second!.Conversations.Single().Sid);
+                }
             default:
                 throw new ArgumentOutOfRangeException(nameof(product));
         }
