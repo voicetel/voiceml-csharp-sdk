@@ -121,8 +121,11 @@ public sealed class VoiceMLClient : IDisposable
         // but pin the product base URL so those groups land on the right host.
         var (_, messagingBaseUrl, conversationsBaseUrl) = ProductHosts.Resolve(
             options.BaseUrl, options.MessagingBaseUrl, options.ConversationsBaseUrl);
-        var conversationsTransport = _transport.WithBaseUrl(conversationsBaseUrl);
-        var messagingTransport = _transport.WithBaseUrl(messagingBaseUrl);
+        var conversationsTransport = _transport.WithBaseUrl(conversationsBaseUrl, "conversations");
+        var messagingTransport = _transport.WithBaseUrl(messagingBaseUrl, "messaging");
+        var voiceTransport = _transport.WithBaseUrl(options.BaseUrl, "voice");
+        var pricingTransport = _transport.WithBaseUrl(options.BaseUrl, "pricing");
+        var monitorTransport = _transport.WithBaseUrl(options.BaseUrl, "monitor");
 
         Calls = new CallsResource(_transport);
         Accounts = new AccountsResource(_transport);
@@ -140,12 +143,12 @@ public sealed class VoiceMLClient : IDisposable
         Messages = new MessagesResource(_transport);
         Sip = new SipResource(_transport);
         RoutesV2 = new RoutesV2Resource(_transport);
-        VoiceV1 = new VoiceV1Resource(_transport);
+        VoiceV1 = new VoiceV1Resource(voiceTransport);
         ConversationsV1 = new ConversationsV1Resource(conversationsTransport);
         AssistantsV1 = new AssistantsV1Resource(_transport);
         MessagingV1 = new MessagingV1Resource(messagingTransport);
-        Pricing = new PricingResource(_transport);
-        MonitorAlerts = new MonitorAlertsResource(_transport);
+        Pricing = new PricingResource(pricingTransport);
+        MonitorAlerts = new MonitorAlertsResource(monitorTransport);
         Diagnostics = new DiagnosticsResource(_transport);
     }
 

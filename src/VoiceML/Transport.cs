@@ -34,6 +34,16 @@ internal sealed class Transport : IDisposable
 
     private static readonly TimeSpan BackoffCeiling = TimeSpan.FromSeconds(8);
 
+    private static readonly IReadOnlyDictionary<string, Uri> CanonicalProductOrigins =
+        new Dictionary<string, Uri>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["voice"] = new("https://voice.twilio.com"),
+            ["monitor"] = new("https://monitor.twilio.com"),
+            ["pricing"] = new("https://pricing.twilio.com"),
+            ["messaging"] = new("https://messaging.twilio.com"),
+            ["conversations"] = new("https://conversations.twilio.com"),
+        };
+
     /// <summary>Shared <see cref="JsonSerializerOptions"/> used for all (de)serialization.
     /// Configured to ignore null fields when writing (so optional request fields drop out)
     /// and to read snake_case wire names via <c>[JsonPropertyName]</c> attributes on models.</summary>
@@ -56,6 +66,7 @@ internal sealed class Transport : IDisposable
     private readonly int _maxRetries;
     private readonly string _userAgent;
     private readonly Action<string>? _logger;
+    private readonly Uri? _canonicalProductOrigin;
 
     /// <summary>The configured AccountSid. Resources need this to build URL paths.</summary>
     internal string AccountSid => _accountSid;
@@ -108,8 +119,10 @@ internal sealed class Transport : IDisposable
     /// <see cref="HttpClient"/>, auth, and retry policy but pins a different base URL. Used by
     /// <see cref="WithBaseUrl"/> to route a whole product resource group (Conversations, Messaging
     /// Service) at its own subdomain. Never owns the shared client, so it never disposes it — the
-    /// parent transport retains lifetime ownership.</summary>
-    private Transport(Transport parent, string baseUrl)
+    /// parent transport retains lifetime ownership. When <paramref name="canonicalProduct"/> is
+    /// supplied, continuation links on that product's canonical Twilio origin are rewritten to
+    /// this view's configured origin before any request or credential header is built.</summary>
+    private Transport(Transport parent, string baseUrl, string? canonicalProduct)
     {
         _http = parent._http;
         _ownsClient = false;
@@ -119,6 +132,14 @@ internal sealed class Transport : IDisposable
         _maxRetries = parent._maxRetries;
         _userAgent = parent._userAgent;
         _logger = parent._logger;
+        if (canonicalProduct is not null)
+        {
+            if (!CanonicalProductOrigins.TryGetValue(canonicalProduct, out var canonicalOrigin))
+            {
+                throw new ArgumentException($"unknown canonical product: {canonicalProduct}", nameof(canonicalProduct));
+            }
+            _canonicalProductOrigin = canonicalOrigin;
+        }
     }
 
     /// <summary>Return a transport view pinned to <paramref name="baseUrl"/>, sharing this
@@ -127,7 +148,8 @@ internal sealed class Transport : IDisposable
     /// (<c>conversations.voicetel.com</c> / <c>messaging.voicetel.com</c>) without each resource
     /// needing to know its own host. The returned transport does not own the HTTP client and must
     /// not be disposed independently.</summary>
-    internal Transport WithBaseUrl(string baseUrl) => new(this, baseUrl);
+    internal Transport WithBaseUrl(string baseUrl, string? canonicalProduct = null) =>
+        new(this, baseUrl, canonicalProduct);
 
     /// <summary>Send a request and deserialize the JSON response into <typeparamref name="T"/>.
     /// <paramref name="formBody"/> is form-urlencoded; <paramref name="jsonBody"/> is JSON.
@@ -193,9 +215,10 @@ internal sealed class Transport : IDisposable
         return await ReadSuccessBodyAsync<T>(response, ct).ConfigureAwait(false);
     }
 
-    /// <summary>Fetch a <c>/v1</c> list page by its absolute <c>meta.next_page_url</c>. The URL's
-    /// scheme and host must equal this transport's configured product host; otherwise the SDK
-    /// refuses the request so credentials are never sent to a foreign host.</summary>
+    /// <summary>Fetch a <c>/v1</c> list page by its absolute <c>meta.next_page_url</c>. The URL
+    /// must use either this transport's configured product origin or its canonical Twilio product
+    /// origin. A canonical link keeps its escaped path and query but is rewritten to the configured
+    /// VoiceML origin. Every other origin is refused before credentials can be sent.</summary>
     internal async Task<T?> SendV1NextPageAsync<T>(string nextPageUrl, CancellationToken ct = default)
     {
         if (string.IsNullOrEmpty(nextPageUrl))
@@ -515,15 +538,25 @@ internal sealed class Transport : IDisposable
             throw new VoiceMLException($"next_page_url is not an absolute URL: {url}");
         }
         var configured = new Uri(_baseUrl);
-        if (!string.Equals(target.Host, configured.Host, StringComparison.OrdinalIgnoreCase)
-            || !string.Equals(target.Scheme, configured.Scheme, StringComparison.OrdinalIgnoreCase)
-            || target.Port != configured.Port || target.UserInfo.Length != 0)
+        if (target.UserInfo.Length == 0 && SameOrigin(target, configured))
         {
-            throw new VoiceMLException(
-                $"refusing to fetch a /v1 page from {target.Scheme}://{target.Host} — the configured product host is {configured.Scheme}://{configured.Host}");
+            return target.AbsoluteUri;
         }
-        return target.AbsoluteUri;
+        if (target.UserInfo.Length == 0 && _canonicalProductOrigin is { } canonical
+            && SameOrigin(target, canonical))
+        {
+            // Only the scheme and authority change. PathAndQuery retains the continuation's
+            // original escaped octets, including the opaque paging token.
+            return configured.GetLeftPart(UriPartial.Authority) + target.PathAndQuery;
+        }
+        throw new VoiceMLException(
+            $"refusing to fetch a /v1 page from {target.Scheme}://{target.Host} — the configured product host is {configured.Scheme}://{configured.Host}");
     }
+
+    private static bool SameOrigin(Uri left, Uri right) =>
+        string.Equals(left.Host, right.Host, StringComparison.OrdinalIgnoreCase)
+        && string.Equals(left.Scheme, right.Scheme, StringComparison.OrdinalIgnoreCase)
+        && left.Port == right.Port;
 
     private static async Task DrainAsync(HttpResponseMessage response, CancellationToken ct)
     {
