@@ -168,7 +168,7 @@ public class SipTests
             Assert.Equal($"https://voiceml.voicetel.com/2010-04-01/Accounts/{AccSid}/SIP/Domains/{DomainSid}/Auth/Calls/CredentialListMappings.json", req.RequestUri!.ToString());
             var form = ParseForm(req.Content!.ReadAsStringAsync().Result);
             Assert.Equal(CLSid, form["CredentialListSid"]);
-            return Reply(HttpStatusCode.OK, MappingJson());
+            return Reply(HttpStatusCode.OK, AuthMappingJson());
         });
         using var client = NewClient(handler);
         await client.Sip.Domains.CreateAuthCallsCredentialListMappingAsync(DomainSid,
@@ -181,7 +181,7 @@ public class SipTests
         var handler = new MockHandler(req =>
         {
             Assert.Equal($"https://voiceml.voicetel.com/2010-04-01/Accounts/{AccSid}/SIP/Domains/{DomainSid}/Auth/Calls/IpAccessControlListMappings.json", req.RequestUri!.ToString());
-            return Reply(HttpStatusCode.OK, MappingJson());
+            return Reply(HttpStatusCode.OK, AuthMappingJson());
         });
         using var client = NewClient(handler);
         await client.Sip.Domains.CreateAuthCallsIpAccessControlListMappingAsync(DomainSid,
@@ -194,7 +194,7 @@ public class SipTests
         var handler = new MockHandler(req =>
         {
             Assert.Equal($"https://voiceml.voicetel.com/2010-04-01/Accounts/{AccSid}/SIP/Domains/{DomainSid}/Auth/Registrations/CredentialListMappings.json", req.RequestUri!.ToString());
-            return Reply(HttpStatusCode.OK, MappingJson());
+            return Reply(HttpStatusCode.OK, AuthMappingJson());
         });
         using var client = NewClient(handler);
         await client.Sip.Domains.CreateAuthRegistrationsCredentialListMappingAsync(DomainSid,
@@ -259,6 +259,12 @@ public class SipTests
          "date_created":"Mon, 17 Jun 2026 12:00:00 +0000",
          "date_updated":"Mon, 17 Jun 2026 12:00:00 +0000",
          "uri":"/2010-04-01/Accounts/{{AccSid}}/SIP/Domains/{{DomainSid}}/CredentialListMappings/{{MappingSid}}.json"}
+        """;
+
+    private static string AuthMappingJson() => $$"""
+        {"sid":"{{MappingSid}}","account_sid":"{{AccSid}}","friendly_name":"office-handsets",
+         "date_created":"Mon, 17 Jun 2026 12:00:00 +0000",
+         "date_updated":"Mon, 17 Jun 2026 12:00:00 +0000"}
         """;
 
     private static VoiceMLClient NewClient(HttpMessageHandler handler)

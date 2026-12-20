@@ -176,9 +176,10 @@ public sealed record SipIpAddressList : Page
     [JsonPropertyName("ip_addresses")] public List<SipIpAddress> IpAddresses { get; init; } = new();
 }
 
-/// <summary>Round-trip shape for every domain mapping sub-resource (Calls / Registrations ×
-/// CredentialList / IpAccessControlList). Sid echoes the bound resource sid (<c>CL…</c> for
-/// credential mappings, <c>AL…</c> for IP-ACL mappings); DomainSid records the domain.</summary>
+/// <summary>Round-trip shape for legacy non-Auth domain mapping sub-resources.
+/// Sid echoes the bound resource sid (<c>CL…</c> for credential mappings, <c>AL…</c> for
+/// IP-ACL mappings); DomainSid records the domain. Auth Calls/Registrations use
+/// <see cref="SipAuthDomainMapping"/> instead.</summary>
 public sealed record SipDomainMapping
 {
     /// <summary>Unique SID identifying this resource.</summary>
@@ -211,15 +212,29 @@ public sealed record SipIpAccessControlListMappingList : Page
     [JsonPropertyName("ip_access_control_list_mappings")] public List<SipDomainMapping> IpAccessControlListMappings { get; init; } = new();
 }
 
+/// <summary>A mapping in an Auth Calls or Auth Registrations sub-namespace. Unlike the
+/// legacy <see cref="SipDomainMapping"/>, this shape has no domain SID or resource URI.</summary>
+public sealed record SipAuthDomainMapping
+{
+    /// <summary>Unique SID identifying this resource.</summary>
+    [JsonPropertyName("sid")] public string? Sid { get; init; }
+    /// <summary>SID of the account that owns this resource.</summary>
+    [JsonPropertyName("account_sid")] public string? AccountSid { get; init; }
+    /// <summary>Human-readable name used to identify this resource.</summary>
+    [JsonPropertyName("friendly_name")] public string? FriendlyName { get; init; }
+    /// <summary>Timestamp when this resource was created.</summary>
+    [JsonPropertyName("date_created")] public string? DateCreated { get; init; }
+    /// <summary>Timestamp of the most recent modification to this resource.</summary>
+    [JsonPropertyName("date_updated")] public string? DateUpdated { get; init; }
+}
+
 /// <summary>List envelope used by every <c>/SIP/Domains/{Sid}/Auth/{Calls|Registrations}/{Credential|IpAccessControl}ListMappings</c>
 /// endpoint. The Auth sub-namespaces share a single Twilio-side shape: the items array
-/// key is <c>contents</c>, regardless of which mapping kind the URL selects. The
-/// per-item shape is the same <see cref="SipDomainMapping"/> as the legacy non-Auth
-/// mapping endpoints.</summary>
-public sealed record SipAuthMappingList : Page
+/// key is <c>contents</c>, regardless of which mapping kind the URL selects.</summary>
+public sealed record SipAuthDomainMappingList : Page
 {
-    /// <summary>The page of mapping resources. Wire name: <c>contents</c>.</summary>
-    [JsonPropertyName("contents")] public List<SipDomainMapping> Contents { get; init; } = new();
+    /// <summary>The page of Auth mapping resources. Wire name: <c>contents</c>.</summary>
+    [JsonPropertyName("contents")] public List<SipAuthDomainMapping> Contents { get; init; } = new();
 }
 
 // ===========================================================================

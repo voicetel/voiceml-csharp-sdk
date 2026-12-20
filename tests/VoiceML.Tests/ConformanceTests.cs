@@ -17,6 +17,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using VoiceML.Models;
@@ -30,28 +31,13 @@ namespace VoiceML.Tests;
 public class ConformanceTests
 {
     private const string FixturesEnv = "VOICEML_CONFORMANCE_FIXTURES";
+    // Pins the exact 229-entry index, including operation/example keys and file paths.
+    private const string ExpectedIndexSha256 = "4489e21c948b876fd48205b27355b29668f2ffc1d3cfd83d490be5f4fe6edc61";
 
     private static readonly JsonSerializerOptions JsonOpts = new()
     {
         PropertyNameCaseInsensitive = false,
         ReadCommentHandling = JsonCommentHandling.Skip,
-    };
-
-    // Operation IDs with no SDK model — same skip set as the other SDKs.
-    // Messages / Notifications / Events / UserDefinedMessage decode to raw
-    // containers in Go / nothing in the other SDKs; we just skip here.
-    private static readonly HashSet<string> SkipOps = new()
-    {
-        "ListCallEvent",
-        "ListCallNotification",
-        "FetchCallNotification",
-        "ListNotification",
-        "FetchNotification",
-        "CreateUserDefinedMessage",
-        "CreateMessage",
-        "FetchMessage",
-        "ListMessage",
-        "UpdateMessage",
     };
 
     public sealed record ConformanceEntry(
@@ -121,14 +107,41 @@ public class ConformanceTests
             yield return new object[] { FixturesUnsetSentinel, "", "", null! };
             yield break;
         }
+        var indexSha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(indexPath)));
+        if (!indexSha256.Equals(ExpectedIndexSha256, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException(
+                $"conformance index SHA-256 = {indexSha256}, want {ExpectedIndexSha256}; " +
+                "review the exact fixture additions/removals and update the explicit expectations");
+        }
         var json = File.ReadAllText(indexPath);
         var entries = JsonSerializer.Deserialize<List<ConformanceEntry>>(json, JsonOpts)
                       ?? new List<ConformanceEntry>();
         var errorCount = entries.Count(e => int.Parse(e.Status) >= 400);
-        if (errorCount != ErrorFixtures.Count)
+        if (errorCount != 5)
         {
             throw new InvalidOperationException(
-                $"error fixture count = {errorCount}, want {ErrorFixtures.Count} explicit expectations");
+                $"error fixture count = {errorCount}, want 5 explicit expectations");
+        }
+        var successEntries = entries.Where(e => int.Parse(e.Status) < 400).ToList();
+        var successOperationCount = successEntries.Select(e => e.OperationId).Distinct().Count();
+        if (successEntries.Count != 224 || successOperationCount != 122)
+        {
+            throw new InvalidOperationException(
+                $"success fixture coverage = {successEntries.Count} fixtures across {successOperationCount} operations, " +
+                "want 224 fixtures across 122 operations");
+        }
+        var unexpectedSuccess = successEntries.FirstOrDefault(e => e.Status is not ("200" or "201" or "202"));
+        if (unexpectedSuccess is not null)
+        {
+            throw new InvalidOperationException(
+                $"success fixture {unexpectedSuccess.OperationId}/{unexpectedSuccess.ExampleName} has status {unexpectedSuccess.Status}");
+        }
+        var duplicateKey = entries.GroupBy(e => e.OperationId + "/" + e.ExampleName)
+            .Where(group => group.Count() > 1).Select(group => group.Key).FirstOrDefault();
+        if (duplicateKey is not null)
+        {
+            throw new InvalidOperationException($"duplicate fixture key: {duplicateKey}");
         }
         foreach (var e in entries)
         {
@@ -182,10 +195,6 @@ public class ConformanceTests
         if (int.Parse(entry.Status) >= 400)
         {
             AssertError(entry, fixturePath);
-            return;
-        }
-        if (SkipOps.Contains(opId))
-        {
             return;
         }
         var body = File.ReadAllText(fixturePath);
@@ -619,8 +628,7 @@ public class ConformanceTests
                 }
             // ----------------------------------------------------------------
             // SIP Auth Mappings (Calls + Registrations × Credential/IpAcl).
-            // Items share the SipDomainMapping shape, list envelope uses the
-            // common "contents" array key.
+            // Auth items use SipAuthDomainMapping and list envelopes use contents.
             // ----------------------------------------------------------------
             case "CreateSipAuthCallsCredentialListMapping":
             case "FetchSipAuthCallsCredentialListMapping":
@@ -629,17 +637,72 @@ public class ConformanceTests
             case "CreateSipAuthRegistrationsCredentialListMapping":
             case "FetchSipAuthRegistrationsCredentialListMapping":
                 {
-                    var v = JsonSerializer.Deserialize<SipDomainMapping>(body, JsonOpts)!;
-                    Assert.False(string.IsNullOrEmpty(v.Sid), "SipDomainMapping.sid");
-                    Assert.False(string.IsNullOrEmpty(v.AccountSid), "SipDomainMapping.account_sid");
+                    var v = JsonSerializer.Deserialize<SipAuthDomainMapping>(body, JsonOpts)!;
+                    Assert.False(string.IsNullOrEmpty(v.Sid), "SipAuthDomainMapping.sid");
+                    Assert.False(string.IsNullOrEmpty(v.AccountSid), "SipAuthDomainMapping.account_sid");
                     break;
                 }
             case "ListSipAuthCallsCredentialListMapping":
             case "ListSipAuthCallsIpAccessControlListMapping":
             case "ListSipAuthRegistrationsCredentialListMapping":
                 {
-                    var v = JsonSerializer.Deserialize<SipAuthMappingList>(body, JsonOpts)!;
-                    Assert.False(string.IsNullOrEmpty(v.Uri), "SipAuthMappingList.uri");
+                    var v = JsonSerializer.Deserialize<SipAuthDomainMappingList>(body, JsonOpts)!;
+                    Assert.False(string.IsNullOrEmpty(v.Uri), "SipAuthDomainMappingList.uri");
+                    if (entry.ExampleName == "readFull")
+                    {
+                        var item = Assert.Single(v.Contents);
+                        Assert.False(string.IsNullOrEmpty(item.Sid), "SipAuthDomainMappingList.contents.sid");
+                        Assert.False(string.IsNullOrEmpty(item.AccountSid), "SipAuthDomainMappingList.contents.account_sid");
+                    }
+                    else
+                    {
+                        Assert.Empty(v.Contents);
+                    }
+                    break;
+                }
+            // Messages, notifications, events and user-defined messages use their
+            // declared models too; every current corpus operation is explicit.
+            case "CreateMessage":
+            case "FetchMessage":
+            case "UpdateMessage":
+                {
+                    var v = JsonSerializer.Deserialize<Message>(body, JsonOpts)!;
+                    Assert.False(string.IsNullOrEmpty(v.Sid), "Message.sid");
+                    Assert.False(string.IsNullOrEmpty(v.AccountSid), "Message.account_sid");
+                    break;
+                }
+            case "ListMessage":
+                {
+                    var v = JsonSerializer.Deserialize<MessageList>(body, JsonOpts)!;
+                    Assert.False(string.IsNullOrEmpty(v.Uri), "MessageList.uri");
+                    break;
+                }
+            case "FetchCallNotification":
+            case "FetchNotification":
+                {
+                    var v = JsonSerializer.Deserialize<Notification>(body, JsonOpts)!;
+                    Assert.False(string.IsNullOrEmpty(v.Sid), "Notification.sid");
+                    Assert.False(string.IsNullOrEmpty(v.AccountSid), "Notification.account_sid");
+                    break;
+                }
+            case "ListCallNotification":
+            case "ListNotification":
+                {
+                    var v = JsonSerializer.Deserialize<NotificationsList>(body, JsonOpts)!;
+                    Assert.False(string.IsNullOrEmpty(v.Uri), "NotificationsList.uri");
+                    break;
+                }
+            case "ListCallEvent":
+                {
+                    var v = JsonSerializer.Deserialize<EventsList>(body, JsonOpts)!;
+                    Assert.False(string.IsNullOrEmpty(v.Uri), "EventsList.uri");
+                    break;
+                }
+            case "CreateUserDefinedMessage":
+                {
+                    var v = JsonSerializer.Deserialize<UserDefinedMessage>(body, JsonOpts)!;
+                    Assert.False(string.IsNullOrEmpty(v.Sid), "UserDefinedMessage.sid");
+                    Assert.False(string.IsNullOrEmpty(v.CallSid), "UserDefinedMessage.call_sid");
                     break;
                 }
             case "ListUsageRecord":
@@ -667,7 +730,7 @@ public class ConformanceTests
             default:
                 throw new InvalidOperationException(
                     $"conformance harness: no mapping for operation_id={opId} (fixture={fixturePath}). " +
-                    "Add a case or extend SkipOps.");
+                    "Add an explicit model case; unmapped operations are failures.");
         }
     }
 }

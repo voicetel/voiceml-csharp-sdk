@@ -48,6 +48,9 @@ public sealed record Call
     /// <c>fax</c>, <c>unknown</c>, or empty string).</summary>
     [JsonPropertyName("answered_by")] public string? AnsweredBy { get; init; }
 
+    /// <summary>STIR/SHAKEN verification status, or null when unavailable.</summary>
+    [JsonPropertyName("stir_verstat")] public string? StirVerstat { get; init; }
+
     /// <summary>RFC 3339 call start time.</summary>
     [JsonPropertyName("start_time")] public string? StartTime { get; init; }
 

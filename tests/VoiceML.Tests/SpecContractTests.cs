@@ -211,14 +211,6 @@ public sealed class SpecContractTests
         if (t == typeof(decimal)) return 1.5m;
         if (t == typeof(JsonElement)) return JsonSerializer.SerializeToElement(new { key = "value" });
         if (t.IsEnum) return Enum.GetValues(t).GetValue(0);
-        if (t == typeof(IEnumerable<KeyValuePair<string, string?>>))
-            return name == "payload"
-                ? new[]
-                {
-                    new KeyValuePair<string, string?>("Content", "{\"k\":1}"),
-                    new KeyValuePair<string, string?>("IdempotencyKey", "contract-idempotency-key"),
-                }
-                : Array.Empty<KeyValuePair<string, string?>>();
         if (t == typeof(List<string>) || t == typeof(IEnumerable<string>) || t == typeof(IReadOnlyList<string>)) return new List<string> { "first", "second" };
         if (t == typeof(string[])) return new[] { "first", "second" };
         if (t == typeof(object)) return new { key = "value" };

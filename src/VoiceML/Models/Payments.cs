@@ -19,9 +19,6 @@ public sealed record CallPayment
     /// <summary>The Call SID this payment session is bound to.</summary>
     [JsonPropertyName("call_sid")] public string? CallSid { get; init; }
 
-    /// <summary>Twilio API version label.</summary>
-    [JsonPropertyName("api_version")] public string ApiVersion { get; init; } = "";
-
     /// <summary>RFC 2822 creation timestamp.</summary>
     [JsonPropertyName("date_created")] public string? DateCreated { get; init; }
 
@@ -123,15 +120,15 @@ public static class PaymentSessionStatus
 }
 
 /// <summary>Body for <c>POST /Calls/{CallSid}/Payments</c>. Every attribute the <c>&lt;Pay&gt;</c>
-/// TwiML verb accepts has a counterpart here. <see cref="IdempotencyKey"/> is accepted and
-/// persisted for diagnostic visibility but replay-dedup is NOT enforced today.</summary>
+/// TwiML verb accepts has a counterpart here. <see cref="IdempotencyKey"/> and
+/// <see cref="StatusCallback"/> are required; a repeated create replays the original resource.</summary>
 public sealed record StartPaymentRequest : IFormSerializable
 {
-    /// <summary>Body-level dedup token. Persisted; replay-dedup not enforced.</summary>
-    public string? IdempotencyKey { get; init; }
+    /// <summary>Required body-level deduplication token.</summary>
+    public required string IdempotencyKey { get; init; }
 
-    /// <summary>Status-callback URL.</summary>
-    public string? StatusCallback { get; init; }
+    /// <summary>Required status-callback URL.</summary>
+    public required string StatusCallback { get; init; }
 
     /// <summary>Bank account type. See <see cref="VoiceML.Models.PaymentBankAccountType"/>.</summary>
     public string? BankAccountType { get; init; }
@@ -206,14 +203,15 @@ public sealed record StartPaymentRequest : IFormSerializable
 }
 
 /// <summary>Body for <c>POST /Calls/{CallSid}/Payments/{Sid}</c>. Either advance the session
-/// (<see cref="Capture"/>) or terminate it (<see cref="Status"/> = <c>complete</c> or <c>cancel</c>).</summary>
+/// (<see cref="Capture"/>) or terminate it (<see cref="Status"/> = <c>complete</c> or <c>cancel</c>).
+/// <see cref="IdempotencyKey"/> and <see cref="StatusCallback"/> are required.</summary>
 public sealed record UpdatePaymentRequest : IFormSerializable
 {
-    /// <summary>Body-level dedup token. Persisted; replay-dedup not enforced.</summary>
-    public string? IdempotencyKey { get; init; }
+    /// <summary>Required body-level deduplication token.</summary>
+    public required string IdempotencyKey { get; init; }
 
-    /// <summary>Status-callback URL.</summary>
-    public string? StatusCallback { get; init; }
+    /// <summary>Required status-callback URL.</summary>
+    public required string StatusCallback { get; init; }
 
     /// <summary>Capture stage. See <see cref="VoiceML.Models.PaymentCapture"/>.</summary>
     public string? Capture { get; init; }

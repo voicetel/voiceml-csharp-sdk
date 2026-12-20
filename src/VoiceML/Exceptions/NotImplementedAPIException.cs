@@ -1,6 +1,6 @@
 namespace VoiceML.Exceptions;
 
-/// <summary>HTTP 501 — endpoint is mounted as a stub (e.g. UserDefinedMessages).</summary>
+/// <summary>HTTP 501 — the server does not implement the requested operation.</summary>
 public sealed class NotImplementedAPIException : ApiException
 {
     /// <summary>Construct with structured fields.</summary>
