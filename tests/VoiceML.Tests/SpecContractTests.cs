@@ -136,7 +136,7 @@ public sealed class SpecContractTests
             .Select(o => o.Value.GetProperty("operationId").GetString()!).ToHashSet();
         Assert.True(expected.SetEquals(_covered), "Uncovered operations: " + string.Join(", ", expected.Except(_covered)));
         _output.WriteLine($"Spec contract coverage: {_covered.Count}/{expected.Count}; nullable payload = {nullPayload}");
-        Assert.Equal(333, _covered.Count);
+        Assert.Equal(346, _covered.Count);
         var missingOptional = new List<string>();
         foreach (var path in _document.RootElement.GetProperty("paths").EnumerateObject())
         {
@@ -211,7 +211,14 @@ public sealed class SpecContractTests
         if (t == typeof(decimal)) return 1.5m;
         if (t == typeof(JsonElement)) return JsonSerializer.SerializeToElement(new { key = "value" });
         if (t.IsEnum) return Enum.GetValues(t).GetValue(0);
-        if (t == typeof(IEnumerable<KeyValuePair<string, string?>>)) return Array.Empty<KeyValuePair<string, string?>>();
+        if (t == typeof(IEnumerable<KeyValuePair<string, string?>>))
+            return name == "payload"
+                ? new[]
+                {
+                    new KeyValuePair<string, string?>("Content", "{\"k\":1}"),
+                    new KeyValuePair<string, string?>("IdempotencyKey", "contract-idempotency-key"),
+                }
+                : Array.Empty<KeyValuePair<string, string?>>();
         if (t == typeof(List<string>) || t == typeof(IEnumerable<string>) || t == typeof(IReadOnlyList<string>)) return new List<string> { "first", "second" };
         if (t == typeof(string[])) return new[] { "first", "second" };
         if (t == typeof(object)) return new { key = "value" };
