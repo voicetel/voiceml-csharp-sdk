@@ -59,7 +59,7 @@ public sealed class MessagesResource : ResourceBase
             HttpMethod.Post,
             Path("Messages"),
             formBody: request.ToForm(),
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /Messages", 200);
     }
 
@@ -80,7 +80,7 @@ public sealed class MessagesResource : ResourceBase
             HttpMethod.Post,
             Path("Messages", messageSid),
             formBody: request.ToForm(),
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /Messages/{sid}", 200);
     }
 
@@ -98,7 +98,7 @@ public sealed class MessagesResource : ResourceBase
             HttpMethod.Post,
             Path("Messages", messageSid, "Feedback"),
             formBody: request.ToForm(),
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /Messages/{sid}/Feedback", 201);
     }
 

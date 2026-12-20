@@ -43,7 +43,7 @@ public static class VoiceMLDiagnostics
         CancellationToken ct = default)
     {
         using var transport = CreateTransport(baseUrl, httpClient, timeout);
-        var (_, bytes, _, _, _) = await transport.FetchBytesAsync("/openapi.json", sendAuth: false, ct).ConfigureAwait(false);
+        var (_, bytes, _, _, _) = await transport.FetchBytesAsync("/openapi.json", sendAuth: false, ct: ct).ConfigureAwait(false);
         return DiagnosticsResource.ParseJsonDocument(bytes);
     }
 
@@ -55,7 +55,7 @@ public static class VoiceMLDiagnostics
         CancellationToken ct = default)
     {
         using var transport = CreateTransport(baseUrl, httpClient, timeout);
-        var (_, bytes, _, _, _) = await transport.FetchBytesAsync("/openapi.yaml", sendAuth: false, ct).ConfigureAwait(false);
+        var (_, bytes, _, _, _) = await transport.FetchBytesAsync("/openapi.yaml", sendAuth: false, ct: ct).ConfigureAwait(false);
         return System.Text.Encoding.UTF8.GetString(bytes);
     }
 
@@ -67,7 +67,7 @@ public static class VoiceMLDiagnostics
         CancellationToken ct = default)
     {
         using var transport = CreateTransport(baseUrl, httpClient, timeout);
-        var (_, bytes, _, _, _) = await transport.FetchBytesAsync("/openapi.yml", sendAuth: false, ct).ConfigureAwait(false);
+        var (_, bytes, _, _, _) = await transport.FetchBytesAsync("/openapi.yml", sendAuth: false, ct: ct).ConfigureAwait(false);
         return System.Text.Encoding.UTF8.GetString(bytes);
     }
 

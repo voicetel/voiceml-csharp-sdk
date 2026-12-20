@@ -2,6 +2,36 @@
 
 All notable changes are recorded here in Keep a Changelog format.
 
+## [0.9.8] - 2026-12-20
+
+Targets API spec 0.9.8 (canonical fixture SHA-256 `fb28d1cd363954d85cfb46583a750806ecd475acfcad58f484e4f41aba2e9e1f`, 346 operations). Versions 0.9.6 and 0.9.7 were never published; their changes are included here.
+
+### Added
+
+- `VoiceMLClient.WithIdempotencyKey(key)`: a client view that sends the optional `Idempotency-Key` header on the 54 POST operations that declare it, and on no other request.
+- Keys CRUD and list, user-defined-message subscription create/delete, typed user-defined-message create, SIP Domain Recording fetch/update, and Voice v1 DialingPermissions country list/fetch, high-risk special prefixes and bulk country updates.
+- Conference participant create accepts `WaitUrl`, `WaitMethod`, `Beep`, `MaxParticipants`, `Record`, `RecordingChannels`, `RecordingTrack`, `RecordingStatusCallback`, `RecordingStatusCallbackMethod`, `Trim`, `ConferenceRecord`, `ConferenceTrim`, `ConferenceRecordingStatusCallback`, `ConferenceRecordingStatusCallbackMethod`, `ConferenceRecordingStatusCallbackEvent` (repeated keys), `MachineDetection` with its four thresholds, `AmdStatusCallback` and `AmdStatusCallbackMethod`.
+- Conference participant update accepts `AnnounceUrl`, `AnnounceMethod`, `HoldUrl`, `HoldMethod`, `BeepOnExit` and `EndConferenceOnExit`.
+- `Conferences.UpdateAsync` with `UpdateConferenceRequest` (`Status`, `AnnounceUrl`, `AnnounceMethod`); `Status` is optional, so an announcement no longer has to end the conference. `EndAsync` is unchanged.
+- IncomingPhoneNumbers create and update accept `VoiceCallerIdLookup`. The Local, Mobile and TollFree creates accept the full routing body: voice and SMS URLs, methods and fallbacks, both application SIDs, `StatusCallback`, `StatusCallbackMethod` and `VoiceCallerIdLookup`.
+- `Recordings.GetAudioAsync(sid, requestedChannels)` sends `RequestedChannels`.
+- Account update accepts the VoiceML `RetentionBackupEnabled` extension; Messaging Service create and update accept the VoiceML `AdvancedOptOut` extension.
+- `Page` and `PageToken` on every `/v1` and `/v2` list that declares them: `ListV1PageParams`, the participant-conversation and binding list parameters, `ListMonitorAlertsParams`, and `ListAsync(ListV1PageParams)` overloads on the Pricing country lists and the Messaging Service list.
+- `Application.PublicApplicationConnectEnabled` (nullable) and `Call.StirVerstat`.
+- `NotificationFetch`, the fetch shape of a notification, with nullable `RequestVariables`, `ResponseBody` and `ResponseHeaders`.
+
+### Changed
+
+- `Notifications.GetAsync` and `Calls.GetNotificationAsync` return `NotificationFetch`, which derives from `Notification`.
+- Nullability now matches every `[T, "null"]` response field in the spec: among others `RecordingTranscription.Sid` and `AccountSid`, `MessageFeedback.AccountSid`, and every field of `PricingPhoneNumberCountry` (an ISO country without pricing data answers 200 with an all-null body, so `PhoneNumberPrices` can be null). The contract test walks each operation's response schema against the method's return type.
+- `UsageRecord.Category` and the usage `Category` filter are open strings.
+- Queue `MaxSize` documentation: 1 to 5000, server default 1000 when omitted.
+- Package, assembly and file versions are 0.9.8 / 0.9.8.0; they had remained 0.9.5 while `VoiceMLVersion.Version` moved on.
+
+### Build
+
+- The net8.0 build references SourceLink 10.0.403 and the net10.0 build SourceLink 11.0.101, removing the System.IO.Hashing "doesn't support net8.0" build warning without suppressing it.
+
 ## [0.9.5] - 2026-10-21
 
 ### Added

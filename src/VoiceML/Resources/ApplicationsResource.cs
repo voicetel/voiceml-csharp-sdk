@@ -20,7 +20,7 @@ public sealed class ApplicationsResource : ResourceBase
             HttpMethod.Post,
             Path("Applications"),
             formBody: request.ToForm(),
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /Applications", 200);
     }
 
@@ -73,7 +73,7 @@ public sealed class ApplicationsResource : ResourceBase
             HttpMethod.Post,
             Path("Applications", applicationSid),
             formBody: request.ToForm(),
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /Applications/{sid}", 200);
     }
 

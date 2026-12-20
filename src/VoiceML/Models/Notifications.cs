@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace VoiceML.Models;
 
 /// <summary>A diagnostic notification for an account or call. Current notification endpoints are compatibility stubs; this model preserves the declared response contract.</summary>
-public sealed record Notification
+public record Notification
 {
     /// <summary>Unique notification SID.</summary>
     [JsonPropertyName("sid")] public string? Sid { get; init; }
@@ -33,4 +33,16 @@ public sealed record Notification
     [JsonPropertyName("date_created")] public string? DateCreated { get; init; }
     /// <summary>Last modification timestamp of this notification.</summary>
     [JsonPropertyName("date_updated")] public string? DateUpdated { get; init; }
+}
+
+/// <summary>A single notification as returned by a fetch: the list shape plus the stored
+/// request and response details, each <c>null</c> when not stored.</summary>
+public sealed record NotificationFetch : Notification
+{
+    /// <summary>Request variables of the request that produced the notification, when stored.</summary>
+    [JsonPropertyName("request_variables")] public string? RequestVariables { get; init; }
+    /// <summary>Response body of the request that produced the notification, when stored.</summary>
+    [JsonPropertyName("response_body")] public string? ResponseBody { get; init; }
+    /// <summary>Response headers of the request that produced the notification, when stored.</summary>
+    [JsonPropertyName("response_headers")] public string? ResponseHeaders { get; init; }
 }

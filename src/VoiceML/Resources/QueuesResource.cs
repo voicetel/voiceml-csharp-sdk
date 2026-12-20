@@ -20,7 +20,7 @@ public sealed class QueuesResource : ResourceBase
             HttpMethod.Post,
             Path("Queues"),
             formBody: request.ToForm(),
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /Queues", 200);
     }
 
@@ -72,7 +72,7 @@ public sealed class QueuesResource : ResourceBase
             HttpMethod.Post,
             Path("Queues", queueSid),
             formBody: request.ToForm(),
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /Queues/{sid}", 200);
     }
 
@@ -124,7 +124,7 @@ public sealed class QueuesResource : ResourceBase
             HttpMethod.Post,
             Path("Queues", queueSid, "Members", "Front"),
             formBody: request.ToForm(),
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /Queues/{sid}/Members/Front", 200);
     }
 
@@ -154,7 +154,7 @@ public sealed class QueuesResource : ResourceBase
             HttpMethod.Post,
             Path("Queues", queueSid, "Members", callSid),
             formBody: request.ToForm(),
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /Queues/{sid}/Members/{csid}", 200);
     }
 }

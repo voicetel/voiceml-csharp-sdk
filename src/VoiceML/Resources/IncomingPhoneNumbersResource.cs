@@ -64,7 +64,7 @@ public sealed class IncomingPhoneNumbersResource : ResourceBase
             HttpMethod.Post,
             Path("IncomingPhoneNumbers"),
             formBody: options.ToForm(),
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /IncomingPhoneNumbers", 200);
     }
 
@@ -86,7 +86,7 @@ public sealed class IncomingPhoneNumbersResource : ResourceBase
             HttpMethod.Post,
             Path("IncomingPhoneNumbers", sid),
             formBody: options.ToForm(),
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /IncomingPhoneNumbers/{sid}", 200);
     }
 
@@ -198,7 +198,7 @@ public sealed class IncomingPhoneNumbersResource : ResourceBase
             HttpMethod.Post,
             Path("IncomingPhoneNumbers", kind),
             formBody: options.ToForm(),
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException($"empty body on POST /IncomingPhoneNumbers/{kind}", 201);
     }
 }

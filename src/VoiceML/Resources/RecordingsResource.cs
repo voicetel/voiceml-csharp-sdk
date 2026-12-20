@@ -71,10 +71,21 @@ public sealed class RecordingsResource : ResourceBase
     ///   <item><description><c>302 Found</c> — archived to S3; the SDK follows the presigned URL.</description></item>
     ///   <item><description><c>410 Gone</c> — local file gone AND no S3 key. Throws <see cref="GoneException"/>.</description></item>
     /// </list></summary>
-    public async Task<RecordingAudio> GetAudioAsync(string recordingSid, CancellationToken ct = default)
+    public Task<RecordingAudio> GetAudioAsync(string recordingSid, CancellationToken ct = default)
+        => GetAudioCoreAsync(recordingSid, requestedChannels: null, ct);
+
+    /// <summary>Fetch the WAV audio for a recording with an explicit channel count:
+    /// <c>RequestedChannels=1</c> asks for a mono presentation of a dual-channel recording,
+    /// <c>2</c> for both channels. Delivery shapes are those of
+    /// <see cref="GetAudioAsync(string, CancellationToken)"/>.</summary>
+    public Task<RecordingAudio> GetAudioAsync(string recordingSid, int requestedChannels, CancellationToken ct = default)
+        => GetAudioCoreAsync(recordingSid, requestedChannels, ct);
+
+    private async Task<RecordingAudio> GetAudioCoreAsync(string recordingSid, int? requestedChannels, CancellationToken ct)
     {
+        var query = new[] { new KeyValuePair<string, string?>("RequestedChannels", requestedChannels?.ToString(System.Globalization.CultureInfo.InvariantCulture)) };
         var (_, bytes, _, contentHeaders, viaRedirect) = await Transport.FetchBytesAsync(
-            PathNoSuffix("Recordings", recordingSid) + ".wav", sendAuth: true, ct: ct).ConfigureAwait(false);
+            PathNoSuffix("Recordings", recordingSid) + ".wav", sendAuth: true, queryParams: query, ct: ct).ConfigureAwait(false);
         var contentType = "application/octet-stream";
         if (contentHeaders.ContentType is { } ct2)
         {

@@ -823,12 +823,20 @@ public sealed record ListServiceParticipantConversationsParams
     /// <summary>Requested number of items per page.</summary>
     public int? PageSize { get; init; }
 
+    /// <summary>Zero-based page index, echoed in the response <c>meta</c>.</summary>
+    public int? Page { get; init; }
+
+    /// <summary>Opaque continuation token taken from a previous response's <c>meta</c> URLs.</summary>
+    public string? PageToken { get; init; }
+
     /// <summary>Render the declared filters as query pairs; null values are omitted by the transport.</summary>
     public IEnumerable<KeyValuePair<string, string?>> ToQuery()
     {
         yield return new("Identity", Identity);
         yield return new("Address", Address);
         yield return new("PageSize", PageSize?.ToString());
+        yield return new("Page", Page?.ToString());
+        yield return new("PageToken", PageToken);
     }
 }
 
@@ -842,12 +850,20 @@ public sealed record ListServiceBindingsParams
     /// <summary>Requested number of items per page.</summary>
     public int? PageSize { get; init; }
 
+    /// <summary>Zero-based page index, echoed in the response <c>meta</c>.</summary>
+    public int? Page { get; init; }
+
+    /// <summary>Opaque continuation token taken from a previous response's <c>meta</c> URLs.</summary>
+    public string? PageToken { get; init; }
+
     /// <summary>Render the declared filters as query pairs; null values are omitted by the transport.</summary>
     public IEnumerable<KeyValuePair<string, string?>> ToQuery()
     {
         yield return new("BindingType", BindingType);
         yield return new("Identity", Identity);
         yield return new("PageSize", PageSize?.ToString());
+        yield return new("Page", Page?.ToString());
+        yield return new("PageToken", PageToken);
     }
 }
 

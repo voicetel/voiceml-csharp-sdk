@@ -102,6 +102,12 @@ public sealed record ListMonitorAlertsParams
     /// page and there is no continuation link.</summary>
     public int? PageSize { get; init; }
 
+    /// <summary>Zero-based page index, echoed in the response <c>meta</c>.</summary>
+    public int? Page { get; init; }
+
+    /// <summary>Opaque continuation token taken from a previous response's <c>meta</c> URLs.</summary>
+    public string? PageToken { get; init; }
+
     /// <summary>Render the declared filters as query pairs; null values are omitted by the
     /// transport.</summary>
     public IEnumerable<KeyValuePair<string, string?>> ToQuery()
@@ -110,5 +116,7 @@ public sealed record ListMonitorAlertsParams
         yield return new("StartDate", StartDate);
         yield return new("EndDate", EndDate);
         yield return new("PageSize", PageSize?.ToString());
+        yield return new("Page", Page?.ToString());
+        yield return new("PageToken", PageToken);
     }
 }

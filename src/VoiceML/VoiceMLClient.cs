@@ -116,19 +116,34 @@ public sealed class VoiceMLClient : IDisposable
     /// <see cref="VoiceML.Exceptions.ConfigurationException"/> on missing or conflicting
     /// fields.</summary>
     public VoiceMLClient(ClientOptions options)
+        : this(new Transport(options), ResolveHosts(options))
     {
-        _transport = new Transport(options);
+    }
+
+    private readonly ProductBaseUrls _hosts;
+
+    private sealed record ProductBaseUrls(string Voice, string Messaging, string Conversations);
+
+    private static ProductBaseUrls ResolveHosts(ClientOptions options)
+    {
+        var (_, messagingBaseUrl, conversationsBaseUrl) = ProductHosts.Resolve(
+            options.BaseUrl, options.MessagingBaseUrl, options.ConversationsBaseUrl);
+        return new ProductBaseUrls(options.BaseUrl, messagingBaseUrl, conversationsBaseUrl);
+    }
+
+    private VoiceMLClient(Transport transport, ProductBaseUrls hosts)
+    {
+        _transport = transport;
+        _hosts = hosts;
 
         // Per-product host routing: Conversations and Messaging Service answer on their own
         // subdomains. The scoped transports share the main transport's HTTP client + credentials
         // but pin the product base URL so those groups land on the right host.
-        var (_, messagingBaseUrl, conversationsBaseUrl) = ProductHosts.Resolve(
-            options.BaseUrl, options.MessagingBaseUrl, options.ConversationsBaseUrl);
-        var conversationsTransport = _transport.WithBaseUrl(conversationsBaseUrl, "conversations");
-        var messagingTransport = _transport.WithBaseUrl(messagingBaseUrl, "messaging");
-        var voiceTransport = _transport.WithBaseUrl(options.BaseUrl, "voice");
-        var pricingTransport = _transport.WithBaseUrl(options.BaseUrl, "pricing");
-        var monitorTransport = _transport.WithBaseUrl(options.BaseUrl, "monitor");
+        var conversationsTransport = _transport.WithBaseUrl(hosts.Conversations, "conversations");
+        var messagingTransport = _transport.WithBaseUrl(hosts.Messaging, "messaging");
+        var voiceTransport = _transport.WithBaseUrl(hosts.Voice, "voice");
+        var pricingTransport = _transport.WithBaseUrl(hosts.Voice, "pricing");
+        var monitorTransport = _transport.WithBaseUrl(hosts.Voice, "monitor");
 
         Calls = new CallsResource(_transport);
         Accounts = new AccountsResource(_transport);
@@ -154,6 +169,38 @@ public sealed class VoiceMLClient : IDisposable
         Pricing = new PricingResource(pricingTransport);
         MonitorAlerts = new MonitorAlertsResource(monitorTransport);
         Diagnostics = new DiagnosticsResource(_transport);
+    }
+
+    /// <summary>Return a view of this client that sends the optional
+    /// <c>Idempotency-Key: <paramref name="idempotencyKey"/></c> request header on every
+    /// <c>POST</c> operation that declares it (the <c>/2010-04-01</c> create and update
+    /// operations). The view shares this client's HTTP connection pool, credentials, hosts
+    /// and retry policy; disposing it never disposes the shared connection.
+    /// <para>A completed request that returned a 2xx, 3xx or 4xx can be replayed for up to
+    /// 24 hours by a request with the same key and identical body bytes; reusing a key with a
+    /// different body answers 409 (error 20040). Keys are scoped to the account, not the URL,
+    /// so use a distinct key per logical operation:</para>
+    /// <code>
+    /// var call = await client.WithIdempotencyKey(orderId).Calls.CreateAsync(request);
+    /// </code>
+    /// <para>The header alone does not make a request safe to retry: the SDK's retry policy
+    /// for <c>POST</c> is unchanged.</para></summary>
+    /// <exception cref="ArgumentException">The key is null, empty, or contains a character
+    /// outside printable ASCII (an HTTP header value).</exception>
+    public VoiceMLClient WithIdempotencyKey(string idempotencyKey)
+    {
+        if (string.IsNullOrEmpty(idempotencyKey))
+        {
+            throw new ArgumentException("An idempotency key must be a non-empty string.", nameof(idempotencyKey));
+        }
+        foreach (var c in idempotencyKey)
+        {
+            if (c < '\u0020' || c > '\u007e')
+            {
+                throw new ArgumentException("An idempotency key must be printable ASCII (U+0020 to U+007E).", nameof(idempotencyKey));
+            }
+        }
+        return new VoiceMLClient(_transport.WithIdempotencyKey(idempotencyKey), _hosts);
     }
 
     /// <summary>Dispose the underlying transport. If the caller supplied their own

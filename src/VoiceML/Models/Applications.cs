@@ -34,6 +34,9 @@ public sealed record Application
     /// <summary>Whether caller-ID lookup is requested. Nullable per the API contract.</summary>
     [JsonPropertyName("voice_caller_id_lookup")] public bool? VoiceCallerIdLookup { get; init; }
 
+    /// <summary>Twilio Connect marketplace flag; accepted, stored and emitted. Nullable per the API contract.</summary>
+    [JsonPropertyName("public_application_connect_enabled")] public bool? PublicApplicationConnectEnabled { get; init; }
+
     /// <summary>Status-callback URL.</summary>
     [JsonPropertyName("status_callback")] public string? StatusCallback { get; init; }
 

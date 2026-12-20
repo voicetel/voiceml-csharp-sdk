@@ -53,7 +53,7 @@ public sealed class SipDomainsResource : ResourceBase
     public async Task<SipDomain> CreateAsync(CreateSipDomainRequest request, CancellationToken ct = default)
     {
         var r = await Transport.SendAsync<SipDomain>(HttpMethod.Post,
-            Path("SIP", "Domains"), formBody: request.ToForm(), ct: ct).ConfigureAwait(false);
+            Path("SIP", "Domains"), formBody: request.ToForm(), idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return r ?? throw new ApiException("empty body on POST /SIP/Domains", 200);
     }
 
@@ -69,7 +69,7 @@ public sealed class SipDomainsResource : ResourceBase
     public async Task<SipDomain> UpdateAsync(string domainSid, UpdateSipDomainRequest request, CancellationToken ct = default)
     {
         var r = await Transport.SendAsync<SipDomain>(HttpMethod.Post,
-            Path("SIP", "Domains", domainSid), formBody: request.ToForm(), ct: ct).ConfigureAwait(false);
+            Path("SIP", "Domains", domainSid), formBody: request.ToForm(), idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return r ?? throw new ApiException("empty body on POST /SIP/Domains/{sid}", 200);
     }
 
@@ -116,7 +116,7 @@ public sealed class SipDomainsResource : ResourceBase
     public async Task<SipDomainMapping> CreateCredentialListMappingAsync(string domainSid, CreateSipCredentialListMappingRequest request, CancellationToken ct = default)
     {
         var r = await Transport.SendAsync<SipDomainMapping>(HttpMethod.Post,
-            Path("SIP", "Domains", domainSid, "CredentialListMappings"), formBody: request.ToForm(), ct: ct).ConfigureAwait(false);
+            Path("SIP", "Domains", domainSid, "CredentialListMappings"), formBody: request.ToForm(), idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return r ?? throw new ApiException("empty mapping POST", 200);
     }
 
@@ -147,7 +147,7 @@ public sealed class SipDomainsResource : ResourceBase
     public async Task<SipDomainMapping> CreateIpAccessControlListMappingAsync(string domainSid, CreateSipIpAccessControlListMappingRequest request, CancellationToken ct = default)
     {
         var r = await Transport.SendAsync<SipDomainMapping>(HttpMethod.Post,
-            Path("SIP", "Domains", domainSid, "IpAccessControlListMappings"), formBody: request.ToForm(), ct: ct).ConfigureAwait(false);
+            Path("SIP", "Domains", domainSid, "IpAccessControlListMappings"), formBody: request.ToForm(), idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return r ?? throw new ApiException("empty mapping POST", 200);
     }
 
@@ -178,7 +178,7 @@ public sealed class SipDomainsResource : ResourceBase
     public async Task<SipAuthDomainMapping> CreateAuthCallsCredentialListMappingAsync(string domainSid, CreateSipCredentialListMappingRequest request, CancellationToken ct = default)
     {
         var r = await Transport.SendAsync<SipAuthDomainMapping>(HttpMethod.Post,
-            Path("SIP", "Domains", domainSid, "Auth", "Calls", "CredentialListMappings"), formBody: request.ToForm(), ct: ct).ConfigureAwait(false);
+            Path("SIP", "Domains", domainSid, "Auth", "Calls", "CredentialListMappings"), formBody: request.ToForm(), idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return r ?? throw new ApiException("empty mapping POST", 200);
     }
 
@@ -209,7 +209,7 @@ public sealed class SipDomainsResource : ResourceBase
     public async Task<SipAuthDomainMapping> CreateAuthCallsIpAccessControlListMappingAsync(string domainSid, CreateSipIpAccessControlListMappingRequest request, CancellationToken ct = default)
     {
         var r = await Transport.SendAsync<SipAuthDomainMapping>(HttpMethod.Post,
-            Path("SIP", "Domains", domainSid, "Auth", "Calls", "IpAccessControlListMappings"), formBody: request.ToForm(), ct: ct).ConfigureAwait(false);
+            Path("SIP", "Domains", domainSid, "Auth", "Calls", "IpAccessControlListMappings"), formBody: request.ToForm(), idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return r ?? throw new ApiException("empty mapping POST", 200);
     }
 
@@ -240,7 +240,7 @@ public sealed class SipDomainsResource : ResourceBase
     public async Task<SipAuthDomainMapping> CreateAuthRegistrationsCredentialListMappingAsync(string domainSid, CreateSipCredentialListMappingRequest request, CancellationToken ct = default)
     {
         var r = await Transport.SendAsync<SipAuthDomainMapping>(HttpMethod.Post,
-            Path("SIP", "Domains", domainSid, "Auth", "Registrations", "CredentialListMappings"), formBody: request.ToForm(), ct: ct).ConfigureAwait(false);
+            Path("SIP", "Domains", domainSid, "Auth", "Registrations", "CredentialListMappings"), formBody: request.ToForm(), idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return r ?? throw new ApiException("empty mapping POST", 200);
     }
 
@@ -275,7 +275,7 @@ public sealed class SipCredentialListsResource : ResourceBase
     public async Task<SipCredentialList> CreateAsync(CreateSipCredentialListRequest request, CancellationToken ct = default)
     {
         var r = await Transport.SendAsync<SipCredentialList>(HttpMethod.Post,
-            Path("SIP", "CredentialLists"), formBody: request.ToForm(), ct: ct).ConfigureAwait(false);
+            Path("SIP", "CredentialLists"), formBody: request.ToForm(), idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return r ?? throw new ApiException("empty CL POST", 200);
     }
 
@@ -291,7 +291,7 @@ public sealed class SipCredentialListsResource : ResourceBase
     public async Task<SipCredentialList> UpdateAsync(string credentialListSid, UpdateSipCredentialListRequest request, CancellationToken ct = default)
     {
         var r = await Transport.SendAsync<SipCredentialList>(HttpMethod.Post,
-            Path("SIP", "CredentialLists", credentialListSid), formBody: request.ToForm(), ct: ct).ConfigureAwait(false);
+            Path("SIP", "CredentialLists", credentialListSid), formBody: request.ToForm(), idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return r ?? throw new ApiException("empty CL POST", 200);
     }
 
@@ -314,7 +314,7 @@ public sealed class SipCredentialListsResource : ResourceBase
     public async Task<SipCredential> CreateCredentialAsync(string credentialListSid, CreateSipCredentialRequest request, CancellationToken ct = default)
     {
         var r = await Transport.SendAsync<SipCredential>(HttpMethod.Post,
-            Path("SIP", "CredentialLists", credentialListSid, "Credentials"), formBody: request.ToForm(), ct: ct).ConfigureAwait(false);
+            Path("SIP", "CredentialLists", credentialListSid, "Credentials"), formBody: request.ToForm(), idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return r ?? throw new ApiException("empty CR POST", 200);
     }
 
@@ -330,7 +330,7 @@ public sealed class SipCredentialListsResource : ResourceBase
     public async Task<SipCredential> UpdateCredentialAsync(string credentialListSid, string credentialSid, UpdateSipCredentialRequest request, CancellationToken ct = default)
     {
         var r = await Transport.SendAsync<SipCredential>(HttpMethod.Post,
-            Path("SIP", "CredentialLists", credentialListSid, "Credentials", credentialSid), formBody: request.ToForm(), ct: ct).ConfigureAwait(false);
+            Path("SIP", "CredentialLists", credentialListSid, "Credentials", credentialSid), formBody: request.ToForm(), idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return r ?? throw new ApiException("empty CR POST", 200);
     }
 
@@ -357,7 +357,7 @@ public sealed class SipIpAccessControlListsResource : ResourceBase
     public async Task<SipIpAccessControlList> CreateAsync(CreateSipIpAccessControlListRequest request, CancellationToken ct = default)
     {
         var r = await Transport.SendAsync<SipIpAccessControlList>(HttpMethod.Post,
-            Path("SIP", "IpAccessControlLists"), formBody: request.ToForm(), ct: ct).ConfigureAwait(false);
+            Path("SIP", "IpAccessControlLists"), formBody: request.ToForm(), idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return r ?? throw new ApiException("empty ACL POST", 200);
     }
 
@@ -373,7 +373,7 @@ public sealed class SipIpAccessControlListsResource : ResourceBase
     public async Task<SipIpAccessControlList> UpdateAsync(string aclSid, UpdateSipIpAccessControlListRequest request, CancellationToken ct = default)
     {
         var r = await Transport.SendAsync<SipIpAccessControlList>(HttpMethod.Post,
-            Path("SIP", "IpAccessControlLists", aclSid), formBody: request.ToForm(), ct: ct).ConfigureAwait(false);
+            Path("SIP", "IpAccessControlLists", aclSid), formBody: request.ToForm(), idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return r ?? throw new ApiException("empty ACL POST", 200);
     }
 
@@ -396,7 +396,7 @@ public sealed class SipIpAccessControlListsResource : ResourceBase
     public async Task<SipIpAddress> CreateIpAddressAsync(string aclSid, CreateSipIpAddressRequest request, CancellationToken ct = default)
     {
         var r = await Transport.SendAsync<SipIpAddress>(HttpMethod.Post,
-            Path("SIP", "IpAccessControlLists", aclSid, "IpAddresses"), formBody: request.ToForm(), ct: ct).ConfigureAwait(false);
+            Path("SIP", "IpAccessControlLists", aclSid, "IpAddresses"), formBody: request.ToForm(), idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return r ?? throw new ApiException("empty IP POST", 200);
     }
 
@@ -412,7 +412,7 @@ public sealed class SipIpAccessControlListsResource : ResourceBase
     public async Task<SipIpAddress> UpdateIpAddressAsync(string aclSid, string ipAddressSid, UpdateSipIpAddressRequest request, CancellationToken ct = default)
     {
         var r = await Transport.SendAsync<SipIpAddress>(HttpMethod.Post,
-            Path("SIP", "IpAccessControlLists", aclSid, "IpAddresses", ipAddressSid), formBody: request.ToForm(), ct: ct).ConfigureAwait(false);
+            Path("SIP", "IpAccessControlLists", aclSid, "IpAddresses", ipAddressSid), formBody: request.ToForm(), idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return r ?? throw new ApiException("empty IP POST", 200);
     }
 

@@ -29,6 +29,8 @@ public sealed class SpecContractTests
     private readonly HashSet<string> _covered = new();
     private readonly Dictionary<string, HashSet<string>> _sentParameters = new();
     private string _current = "";
+    private readonly Dictionary<string, (string Operation, JsonElement Schema)> _responseByCall = new();
+    private readonly Dictionary<string, Type> _returnTypeByCall = new();
 
     private JsonElement Resolve(JsonElement value)
     {
@@ -41,13 +43,17 @@ public sealed class SpecContractTests
         return value;
     }
 
+    private const string IdempotencyKey = "contract-idempotency-key";
+
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task EveryPublicOperationMatchesSpec(bool nullPayload)
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task EveryPublicOperationMatchesSpec(bool nullPayload, bool keyed)
     {
         _covered.Clear();
         _sentParameters.Clear();
+        var keyedOperations = new HashSet<string>();
         using var handler = new Handler(async request =>
         {
             var matches = new List<(string Path, JsonElement Item, JsonElement Op)>();
@@ -76,6 +82,16 @@ public sealed class SpecContractTests
             var parameters = new List<JsonElement>();
             if (match.Item.TryGetProperty("parameters", out var pp)) parameters.AddRange(pp.EnumerateArray().Select(Resolve));
             if (match.Op.TryGetProperty("parameters", out var opParams)) parameters.AddRange(opParams.EnumerateArray().Select(Resolve));
+            // Idempotency-Key: sent by a keyed view on exactly the operations declaring the
+            // header parameter, never otherwise.
+            var declaresKey = parameters.Any(p => p.GetProperty("in").GetString() == "header" && p.GetProperty("name").GetString() == "Idempotency-Key");
+            var sentKey = request.Headers.TryGetValues("Idempotency-Key", out var keyValues) ? keyValues.ToArray() : Array.Empty<string>();
+            if (keyed && declaresKey)
+            {
+                Assert.Equal(new[] { IdempotencyKey }, sentKey);
+                keyedOperations.Add(id);
+            }
+            else Assert.True(sentKey.Length == 0, $"{_current}: {id} sent Idempotency-Key without declaring it (keyed={keyed})");
             var query = ParsePairs(request.RequestUri.Query.TrimStart('?'));
             var allowedQuery = parameters.Where(p => p.GetProperty("in").GetString() == "query").ToArray();
             CheckKeys(id, query.Select(p => p.Key), allowedQuery.Select(p => p.GetProperty("name").GetString()!),
@@ -125,11 +141,13 @@ public sealed class SpecContractTests
                 if (response.TryGetProperty("content", out var content) && content.TryGetProperty("application/json", out var json) && json.TryGetProperty("schema", out var declaredSchema)) responseSchema = declaredSchema;
                 break;
             }
+            if (responseSchema.ValueKind != JsonValueKind.Undefined) _responseByCall[_current] = (id, responseSchema);
             var responseBody = responseSchema.ValueKind == JsonValueKind.Undefined ? "{}" : JsonSerializer.Serialize(Payload(responseSchema, nullPayload));
             return new HttpResponseMessage((HttpStatusCode)status) { Content = new StringContent(responseBody, Encoding.UTF8, "application/json") };
         });
         using var http = new HttpClient(handler);
-        using var client = new VoiceMLClient(new ClientOptions { AccountSid = Account, ApiKey = "contract-key", HttpClient = http, MaxRetries = 0 });
+        using var root = new VoiceMLClient(new ClientOptions { AccountSid = Account, ApiKey = "contract-key", HttpClient = http, MaxRetries = 0 });
+        using var client = keyed ? root.WithIdempotencyKey(IdempotencyKey) : root;
         await Walk(client, "client", 0);
         var expected = _document.RootElement.GetProperty("paths").EnumerateObject()
             .SelectMany(p => p.Value.EnumerateObject().Where(o => o.Value.ValueKind == JsonValueKind.Object && o.Value.TryGetProperty("operationId", out _)))
@@ -137,6 +155,16 @@ public sealed class SpecContractTests
         Assert.True(expected.SetEquals(_covered), "Uncovered operations: " + string.Join(", ", expected.Except(_covered)));
         _output.WriteLine($"Spec contract coverage: {_covered.Count}/{expected.Count}; nullable payload = {nullPayload}");
         Assert.Equal(346, _covered.Count);
+        var declaringKey = _document.RootElement.GetProperty("paths").EnumerateObject()
+            .SelectMany(p => p.Value.EnumerateObject()
+                .Where(o => o.Value.ValueKind == JsonValueKind.Object && o.Value.TryGetProperty("operationId", out _))
+                .Where(o => (p.Value.TryGetProperty("parameters", out var pp) ? pp.EnumerateArray() : Enumerable.Empty<JsonElement>())
+                    .Concat(o.Value.TryGetProperty("parameters", out var op) ? op.EnumerateArray() : Enumerable.Empty<JsonElement>())
+                    .Select(Resolve).Any(x => x.GetProperty("in").GetString() == "header" && x.GetProperty("name").GetString() == "Idempotency-Key"))
+                .Select(o => o.Value.GetProperty("operationId").GetString()!))
+            .ToHashSet();
+        Assert.Equal(54, declaringKey.Count);
+        if (keyed) Assert.True(declaringKey.SetEquals(keyedOperations), "Idempotency-Key not sent on: " + string.Join(", ", declaringKey.Except(keyedOperations)));
         var missingOptional = new List<string>();
         foreach (var path in _document.RootElement.GetProperty("paths").EnumerateObject())
         {
@@ -159,6 +187,90 @@ public sealed class SpecContractTests
             }
         }
         Assert.True(missingOptional.Count == 0, "Unexposed optional parameters: " + string.Join(", ", missingOptional));
+
+        // Response contract: every operation's declared 2xx JSON schema is walked against the
+        // SDK method's actual return type, through $ref, allOf, arrays and nested objects.
+        // A schema field declared [T, "null"] (or nullable: true) must be a nullable reference
+        // or Nullable<T> property, and every declared field must be modelled.
+        var nullGaps = new SortedSet<string>(StringComparer.Ordinal);
+        var unmodelled = new SortedSet<string>(StringComparer.Ordinal);
+        var audited = 0;
+        foreach (var (call, (operation, schema)) in _responseByCall)
+        {
+            if (!_returnTypeByCall.TryGetValue(call, out var returned)) continue;
+            audited++;
+            AuditResponse(operation, schema, returned, returned.Name, nullGaps, unmodelled, 0);
+        }
+        _output.WriteLine($"Response types audited: {audited} calls");
+        Assert.True(audited > 250, $"only {audited} typed responses audited");
+        Assert.True(nullGaps.Count == 0 && unmodelled.Count == 0,
+            "Nullable response fields modelled as non-nullable: " + string.Join(", ", nullGaps)
+            + "\nResponse fields absent from the SDK models: " + string.Join(", ", unmodelled));
+    }
+
+    private static readonly NullabilityInfoContext NullabilityContext = new();
+
+    private IEnumerable<(string Name, JsonElement Schema)> SchemaProperties(JsonElement schema)
+    {
+        schema = Resolve(schema);
+        if (schema.TryGetProperty("allOf", out var all))
+            foreach (var part in all.EnumerateArray())
+                foreach (var p in SchemaProperties(part)) yield return p;
+        if (schema.TryGetProperty("properties", out var properties))
+            foreach (var p in properties.EnumerateObject()) yield return (p.Name, p.Value);
+    }
+
+    private static bool SchemaNullable(JsonElement schema) =>
+        (schema.TryGetProperty("nullable", out var n) && n.ValueKind == JsonValueKind.True)
+        || (schema.TryGetProperty("type", out var t) && t.ValueKind == JsonValueKind.Array && t.EnumerateArray().Any(x => x.GetString() == "null"));
+
+    private static Type? ElementType(Type type)
+    {
+        if (type.IsArray) return type.GetElementType();
+        if (type.IsGenericType && type != typeof(string))
+        {
+            var def = type.GetGenericTypeDefinition();
+            if (def == typeof(List<>) || def == typeof(IReadOnlyList<>) || def == typeof(IList<>) || def == typeof(IEnumerable<>) || def == typeof(IReadOnlyCollection<>))
+                return type.GetGenericArguments()[0];
+        }
+        return null;
+    }
+
+    private void AuditResponse(string operation, JsonElement schema, Type type, string path,
+        SortedSet<string> nullGaps, SortedSet<string> unmodelled, int depth)
+    {
+        schema = Resolve(schema);
+        type = Nullable.GetUnderlyingType(type) ?? type;
+        if (depth > 8 || type.Namespace != "VoiceML.Models" || !type.IsClass) return;
+        var byWire = new Dictionary<string, PropertyInfo>(StringComparer.Ordinal);
+        foreach (var p in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+        {
+            var wire = p.GetCustomAttribute<System.Text.Json.Serialization.JsonPropertyNameAttribute>()?.Name;
+            if (wire is not null) byWire[wire] = p;
+        }
+        var extension = type.GetProperties().Any(p => p.GetCustomAttribute<System.Text.Json.Serialization.JsonExtensionDataAttribute>() is not null);
+        foreach (var (name, raw) in SchemaProperties(schema))
+        {
+            var field = Resolve(raw);
+            if (!byWire.TryGetValue(name, out var property))
+            {
+                if (!extension) unmodelled.Add($"{operation}: {path}.{name}");
+                continue;
+            }
+            var where = $"{path}.{property.Name}";
+            var isValueNullable = Nullable.GetUnderlyingType(property.PropertyType) is not null;
+            var isJsonElement = (Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType) == typeof(JsonElement);
+            if (SchemaNullable(raw) || SchemaNullable(field))
+            {
+                var readState = property.PropertyType.IsValueType ? (isValueNullable ? NullabilityState.Nullable : NullabilityState.NotNull) : NullabilityContext.Create(property).ReadState;
+                if (readState == NullabilityState.NotNull && !isJsonElement) nullGaps.Add($"{operation}: {where} ({name})");
+            }
+            var element = ElementType(property.PropertyType);
+            if (element is not null && field.TryGetProperty("items", out var items))
+                AuditResponse(operation, items, element, where + "[]", nullGaps, unmodelled, depth + 1);
+            else
+                AuditResponse(operation, field, property.PropertyType, where, nullGaps, unmodelled, depth + 1);
+        }
     }
 
     private async Task Walk(object value, string prefix, int depth)
@@ -182,6 +294,7 @@ public sealed class SpecContractTests
             }
             if (!typeof(Task).IsAssignableFrom(type) && !(type.IsGenericType && type.GetGenericTypeDefinition() == typeof(IAsyncEnumerable<>))) continue;
             _current = prefix + "." + method.Name;
+            if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(Task<>)) _returnTypeByCall[_current] = type.GetGenericArguments()[0];
             try
             {
                 var result = method.Invoke(value, method.GetParameters().Select(Dummy).ToArray());

@@ -14,10 +14,10 @@ namespace VoiceML.Models;
 public sealed record RecordingTranscription
 {
     /// <summary>Transcription SID (<c>TR</c> + 32 hex).</summary>
-    [JsonPropertyName("sid")] public string Sid { get; init; } = "";
+    [JsonPropertyName("sid")] public string? Sid { get; init; }
 
     /// <summary>Owning Account SID.</summary>
-    [JsonPropertyName("account_sid")] public string AccountSid { get; init; } = "";
+    [JsonPropertyName("account_sid")] public string? AccountSid { get; init; }
 
     /// <summary>Twilio API version label.</summary>
     [JsonPropertyName("api_version")] public string? ApiVersion { get; init; }

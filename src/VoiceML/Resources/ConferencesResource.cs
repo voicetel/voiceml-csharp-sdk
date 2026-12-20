@@ -63,7 +63,20 @@ public sealed class ConferencesResource : ResourceBase
             HttpMethod.Post,
             Path("Conferences", conferenceSid),
             formBody: body.ToForm(),
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
+        return result ?? throw new ApiException("empty body on POST /Conferences/{sid}", 200);
+    }
+
+    /// <summary>Update a conference: end it (<see cref="UpdateConferenceRequest.Status"/> =
+    /// <c>completed</c>) or play an announcement to everyone in it.</summary>
+    public async Task<Conference> UpdateAsync(
+        string conferenceSid, UpdateConferenceRequest request, CancellationToken ct = default)
+    {
+        var result = await Transport.SendAsync<Conference>(
+            HttpMethod.Post,
+            Path("Conferences", conferenceSid),
+            formBody: request.ToForm(),
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /Conferences/{sid}", 200);
     }
 
@@ -124,7 +137,7 @@ public sealed class ConferencesResource : ResourceBase
             HttpMethod.Post,
             Path("Conferences", conferenceSid, "Participants", callSid),
             formBody: request.ToForm(),
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /Conferences/{sid}/Participants/{csid}", 200);
     }
 
@@ -143,7 +156,7 @@ public sealed class ConferencesResource : ResourceBase
             HttpMethod.Post,
             Path("Conferences", conferenceSid, "Participants"),
             formBody: request.ToForm(),
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /Conferences/{sid}/Participants", 201);
     }
 
@@ -197,7 +210,7 @@ public sealed class ConferencesResource : ResourceBase
             HttpMethod.Post,
             Path("Conferences", conferenceSid, "Recordings"),
             formBody: form,
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /Conferences/{sid}/Recordings", 200);
     }
 
@@ -221,7 +234,7 @@ public sealed class ConferencesResource : ResourceBase
             HttpMethod.Post,
             Path("Conferences", conferenceSid, "Recordings", recordingSid),
             formBody: request.ToForm(),
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /Conferences/{sid}/Recordings/{rsid}", 200);
     }
 

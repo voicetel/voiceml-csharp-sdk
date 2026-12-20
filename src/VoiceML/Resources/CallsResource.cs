@@ -69,7 +69,7 @@ public sealed class CallsResource : ResourceBase
             HttpMethod.Post,
             Path("Calls"),
             formBody: request.ToForm(),
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /Calls", 200);
     }
 
@@ -90,7 +90,7 @@ public sealed class CallsResource : ResourceBase
             HttpMethod.Post,
             Path("Calls", callSid),
             formBody: request.ToForm(),
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /Calls/{sid}", 200);
     }
 
@@ -146,7 +146,7 @@ public sealed class CallsResource : ResourceBase
             HttpMethod.Post,
             Path("Calls", callSid, "Recordings"),
             formBody: form,
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /Calls/{sid}/Recordings", 200);
     }
 
@@ -168,7 +168,7 @@ public sealed class CallsResource : ResourceBase
             HttpMethod.Post,
             Path("Calls", callSid, "Recordings", recordingSid),
             formBody: request.ToForm(),
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /Calls/{sid}/Recordings/{rsid}", 200);
     }
 
@@ -188,7 +188,7 @@ public sealed class CallsResource : ResourceBase
             HttpMethod.Post,
             Path("Calls", callSid, "Streams"),
             formBody: request.ToForm(),
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /Calls/{sid}/Streams", 200);
     }
 
@@ -201,7 +201,7 @@ public sealed class CallsResource : ResourceBase
             HttpMethod.Post,
             Path("Calls", callSid, "Streams", streamSid),
             formBody: body.ToForm(),
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /Calls/{sid}/Streams/{ssid}", 200);
     }
 
@@ -219,7 +219,7 @@ public sealed class CallsResource : ResourceBase
             HttpMethod.Post,
             Path("Calls", callSid, "Siprec"),
             formBody: form,
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /Calls/{sid}/Siprec", 200);
     }
 
@@ -232,7 +232,7 @@ public sealed class CallsResource : ResourceBase
             HttpMethod.Post,
             Path("Calls", callSid, "Siprec", siprecSid),
             formBody: body.ToForm(),
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /Calls/{sid}/Siprec/{ssid}", 200);
     }
 
@@ -250,7 +250,7 @@ public sealed class CallsResource : ResourceBase
             HttpMethod.Post,
             Path("Calls", callSid, "Transcriptions"),
             formBody: form,
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /Calls/{sid}/Transcriptions", 200);
     }
 
@@ -264,7 +264,7 @@ public sealed class CallsResource : ResourceBase
             HttpMethod.Post,
             Path("Calls", callSid, "Transcriptions", transcriptionSid),
             formBody: body.ToForm(),
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /Calls/{sid}/Transcriptions/{tsid}", 200);
     }
 
@@ -286,10 +286,10 @@ public sealed class CallsResource : ResourceBase
     }
 
     /// <summary>Fetch a per-call notification. Always 404 today (compat stub).</summary>
-    public async Task<Notification> GetNotificationAsync(
+    public async Task<NotificationFetch> GetNotificationAsync(
         string callSid, string notificationSid, CancellationToken ct = default)
     {
-        var result = await Transport.SendAsync<Notification>(
+        var result = await Transport.SendAsync<NotificationFetch>(
             HttpMethod.Get,
             Path("Calls", callSid, "Notifications", notificationSid),
             ct: ct).ConfigureAwait(false);
@@ -325,7 +325,7 @@ public sealed class CallsResource : ResourceBase
             HttpMethod.Post,
             Path("Calls", callSid, "Payments"),
             formBody: request.ToForm(),
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /Calls/{sid}/Payments", 200);
     }
 
@@ -339,7 +339,7 @@ public sealed class CallsResource : ResourceBase
             HttpMethod.Post,
             Path("Calls", callSid, "Payments", paymentSid),
             formBody: request.ToForm(),
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /Calls/{sid}/Payments/{psid}", 200);
     }
 
@@ -357,7 +357,7 @@ public sealed class CallsResource : ResourceBase
             HttpMethod.Post,
             Path("Calls", callSid, "UserDefinedMessageSubscriptions"),
             formBody: request.ToForm(),
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /Calls/{sid}/UserDefinedMessageSubscriptions", 201);
     }
 
@@ -383,7 +383,7 @@ public sealed class CallsResource : ResourceBase
             HttpMethod.Post,
             Path("Calls", callSid, "UserDefinedMessages"),
             formBody: request.ToForm(),
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /Calls/{sid}/UserDefinedMessages", 201);
     }
 }

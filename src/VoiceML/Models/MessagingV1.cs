@@ -110,6 +110,10 @@ public sealed record CreateMessagingServiceRequest : IFormSerializable
     public string? Usecase { get; init; }
     /// <summary>Whether inbound routing uses the phone number webhook rather than the service webhook.</summary>
     public bool? UseInboundWebhookOnNumber { get; init; }
+    /// <summary>VoiceML extension: when on, the inbound webhook carries
+    /// <c>OptOutType=START|STOP|HELP</c> for keyword matches. Twilio exposes this toggle in the
+    /// Console only.</summary>
+    public bool? AdvancedOptOut { get; init; }
 
     /// <summary>Render the declared request fields as form pairs; lists use repeated keys and null values are omitted by the transport.</summary>
     public IEnumerable<KeyValuePair<string, string?>> ToForm()
@@ -130,6 +134,7 @@ public sealed record CreateMessagingServiceRequest : IFormSerializable
         yield return new("ValidityPeriod", ValidityPeriod?.ToString());
         yield return new("Usecase", Usecase);
         yield return new("UseInboundWebhookOnNumber", FormHelpers.BoolStr(UseInboundWebhookOnNumber));
+        yield return new("AdvancedOptOut", FormHelpers.BoolStr(AdvancedOptOut));
     }
 }
 
@@ -168,6 +173,10 @@ public sealed record UpdateMessagingServiceRequest : IFormSerializable
     public string? Usecase { get; init; }
     /// <summary>Whether inbound routing uses the phone number webhook rather than the service webhook.</summary>
     public bool? UseInboundWebhookOnNumber { get; init; }
+    /// <summary>VoiceML extension: when on, the inbound webhook carries
+    /// <c>OptOutType=START|STOP|HELP</c> for keyword matches. Twilio exposes this toggle in the
+    /// Console only.</summary>
+    public bool? AdvancedOptOut { get; init; }
 
     /// <summary>Render the declared request fields as form pairs; lists use repeated keys and null values are omitted by the transport.</summary>
     public IEnumerable<KeyValuePair<string, string?>> ToForm()
@@ -188,6 +197,7 @@ public sealed record UpdateMessagingServiceRequest : IFormSerializable
         yield return new("ValidityPeriod", ValidityPeriod?.ToString());
         yield return new("Usecase", Usecase);
         yield return new("UseInboundWebhookOnNumber", FormHelpers.BoolStr(UseInboundWebhookOnNumber));
+        yield return new("AdvancedOptOut", FormHelpers.BoolStr(AdvancedOptOut));
     }
 }
 

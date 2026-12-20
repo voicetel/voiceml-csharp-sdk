@@ -67,6 +67,7 @@ internal sealed class Transport : IDisposable
     private readonly string _userAgent;
     private readonly Action<string>? _logger;
     private readonly Uri? _canonicalProductOrigin;
+    private readonly string? _idempotencyKey;
 
     /// <summary>The configured AccountSid. Resources need this to build URL paths.</summary>
     internal string AccountSid => _accountSid;
@@ -132,6 +133,8 @@ internal sealed class Transport : IDisposable
         _maxRetries = parent._maxRetries;
         _userAgent = parent._userAgent;
         _logger = parent._logger;
+        _idempotencyKey = parent._idempotencyKey;
+        _canonicalProductOrigin = parent._canonicalProductOrigin;
         if (canonicalProduct is not null)
         {
             if (!CanonicalProductOrigins.TryGetValue(canonicalProduct, out var canonicalOrigin))
@@ -151,6 +154,20 @@ internal sealed class Transport : IDisposable
     internal Transport WithBaseUrl(string baseUrl, string? canonicalProduct = null) =>
         new(this, baseUrl, canonicalProduct);
 
+    /// <summary>Private keyed constructor: an exact copy of <paramref name="parent"/> that also
+    /// sends <c>Idempotency-Key: <paramref name="idempotencyKey"/></c> on the operations that
+    /// declare the header.</summary>
+    private Transport(Transport parent, string idempotencyKey)
+        : this(parent, parent._baseUrl, canonicalProduct: null)
+    {
+        _idempotencyKey = idempotencyKey;
+    }
+
+    /// <summary>Return a transport view that shares this transport's HTTP client, credentials,
+    /// base URL and retry policy and adds the <c>Idempotency-Key</c> header to every request
+    /// made with <c>idempotencyKey: true</c>. Never owns the HTTP client.</summary>
+    internal Transport WithIdempotencyKey(string idempotencyKey) => new(this, idempotencyKey);
+
     /// <summary>Send a request and deserialize the JSON response into <typeparamref name="T"/>.
     /// <paramref name="formBody"/> is form-urlencoded; <paramref name="jsonBody"/> is JSON.
     /// Pass at most one. Pass <paramref name="sendAuth"/><c> = false</c> for endpoints the spec
@@ -163,10 +180,11 @@ internal sealed class Transport : IDisposable
         IEnumerable<KeyValuePair<string, string?>>? formBody = null,
         object? jsonBody = null,
         bool sendAuth = true,
+        bool idempotencyKey = false,
         CancellationToken ct = default)
     {
         var url = BuildUrl(path, queryParams);
-        using var response = await SendCoreAsync(method, url, formBody, jsonBody, sendAuth, ct).ConfigureAwait(false);
+        using var response = await SendCoreAsync(method, url, formBody, jsonBody, sendAuth, ct, idempotencyKey: idempotencyKey).ConfigureAwait(false);
         var content = await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
 
         if (string.IsNullOrEmpty(content))
@@ -195,10 +213,11 @@ internal sealed class Transport : IDisposable
         IEnumerable<KeyValuePair<string, string?>>? formBody = null,
         object? jsonBody = null,
         bool sendAuth = true,
+        bool idempotencyKey = false,
         CancellationToken ct = default)
     {
         var url = BuildUrl(path, queryParams);
-        using var response = await SendCoreAsync(method, url, formBody, jsonBody, sendAuth, ct).ConfigureAwait(false);
+        using var response = await SendCoreAsync(method, url, formBody, jsonBody, sendAuth, ct, idempotencyKey: idempotencyKey).ConfigureAwait(false);
     }
 
     /// <summary>Fetch a page by its <c>next_page_uri</c> (the Twilio-compatible 2010-04-01
@@ -235,9 +254,9 @@ internal sealed class Transport : IDisposable
     /// target's host or scheme differs from the previous hop, and an <c>https</c> → <c>http</c>
     /// downgrade is refused. Returns the final status, bytes, and headers.</summary>
     internal async Task<(int Status, byte[] Bytes, HttpResponseHeaders Headers, HttpContentHeaders ContentHeaders, bool ViaRedirect)> FetchBytesAsync(
-        string path, bool sendAuth = true, CancellationToken ct = default)
+        string path, bool sendAuth = true, IEnumerable<KeyValuePair<string, string?>>? queryParams = null, CancellationToken ct = default)
     {
-        var url = BuildUrl(path, queryParams: null);
+        var url = BuildUrl(path, queryParams);
         var current = url;
         var sendAuthThisHop = sendAuth;
         const int maxRedirects = 5;
@@ -321,7 +340,8 @@ internal sealed class Transport : IDisposable
         object? jsonBody,
         bool sendAuth,
         CancellationToken ct,
-        bool binary = false)
+        bool binary = false,
+        bool idempotencyKey = false)
     {
         if (formBody is not null && jsonBody is not null)
         {
@@ -339,6 +359,10 @@ internal sealed class Transport : IDisposable
             Exception? failure = null;
             var retryFailure = false;
             var req = BuildRequest(method, url, form, jsonBody, sendAuth, binary);
+            if (idempotencyKey && _idempotencyKey is not null)
+            {
+                req.Headers.TryAddWithoutValidation("Idempotency-Key", _idempotencyKey);
+            }
             try
             {
                 response = await _http.SendAsync(req, ct).ConfigureAwait(false);
