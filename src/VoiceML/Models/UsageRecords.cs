@@ -17,8 +17,7 @@ public sealed record UsageRecord
     /// <summary>The records are current as of this timestamp (GMT).</summary>
     [JsonPropertyName("as_of")] public string? AsOf { get; init; }
 
-    /// <summary>Usage category — exactly the set of categories the VoiceML product surface
-    /// can accrue.</summary>
+    /// <summary>Usage category. This is an open, nullable string; new categories may appear.</summary>
     [JsonPropertyName("category")] public string? Category { get; init; }
 
     /// <summary>Number of usage events (calls/messages). <c>null</c> on the totalprice record.</summary>
@@ -68,8 +67,8 @@ public sealed record UsageRecordList : Page
 /// (<c>/Usage/Records</c> and <c>/Usage/Records/{AllTime,Daily,…}</c>).</summary>
 public sealed record ListUsageRecordsParams
 {
-    /// <summary>Only this category's records are returned. An unknown category is a 400
-    /// (error 20001).</summary>
+    /// <summary>Only this category's records are returned. The SDK treats the category as an
+    /// open string and passes the value through unchanged.</summary>
     public string? Category { get; init; }
 
     /// <summary>Window start (inclusive), <c>YYYY-MM-DD</c> in GMT, or an offset such as
