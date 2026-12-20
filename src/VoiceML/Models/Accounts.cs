@@ -302,6 +302,11 @@ public sealed record UpdateAccountRequest : IFormSerializable
     /// list allows all source addresses.</summary>
     public List<string>? AllowCidr { get; init; }
 
+    /// <summary>VoiceML extension: upload each call, message, recording and payment record to
+    /// the account's S3 bucket before retention deletes it. Takes effect only when the
+    /// <c>Aws*</c> fields are complete. The server default is <c>false</c>.</summary>
+    public bool? RetentionBackupEnabled { get; init; }
+
     /// <inheritdoc/>
     public IEnumerable<KeyValuePair<string, string?>> ToForm()
     {
@@ -324,6 +329,7 @@ public sealed record UpdateAccountRequest : IFormSerializable
         yield return new("AwsAccessKeyId", AwsAccessKeyId);
         yield return new("AwsSecretAccessKey", AwsSecretAccessKey);
         yield return new("AwsKmsKeyId", AwsKmsKeyId);
+        yield return new("RetentionBackupEnabled", FormHelpers.BoolStr(RetentionBackupEnabled));
         if (AllowCidr is not null)
         {
             foreach (var cidr in AllowCidr)

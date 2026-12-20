@@ -18,7 +18,7 @@ public sealed record Queue
     /// <summary>Current count of waiting members.</summary>
     [JsonPropertyName("current_size")] public int CurrentSize { get; init; }
 
-    /// <summary>Maximum number of members allowed.</summary>
+    /// <summary>The maximum number of calls that can be in the queue. The default is 1000 and the maximum is 5000.</summary>
     [JsonPropertyName("max_size")] public int MaxSize { get; init; }
 
     /// <summary>Average wait time, in seconds.</summary>
@@ -100,7 +100,8 @@ public sealed record CreateQueueRequest : IFormSerializable
     /// <summary>Friendly name (max 64 chars).</summary>
     public required string FriendlyName { get; init; }
 
-    /// <summary>Maximum queue size. <c>0</c> means unlimited (Twilio default).</summary>
+    /// <summary>The maximum number of calls allowed in the queue (1-5000). Omitted, the
+    /// server applies 1000 (Twilio's default).</summary>
     public int? MaxSize { get; init; }
 
     /// <inheritdoc/>
@@ -117,7 +118,8 @@ public sealed record UpdateQueueRequest : IFormSerializable
     /// <summary>New friendly name.</summary>
     public string? FriendlyName { get; init; }
 
-    /// <summary>New maximum queue size. <c>0</c> means unlimited (Twilio default).</summary>
+    /// <summary>The maximum number of calls allowed in the queue (1-5000). Omitted, the
+    /// current value is left unchanged.</summary>
     public int? MaxSize { get; init; }
 
     /// <inheritdoc/>

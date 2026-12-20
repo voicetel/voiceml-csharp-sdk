@@ -37,21 +37,21 @@ public sealed class DiagnosticsResource
     /// inner exception.</summary>
     public async Task<JsonDocument> OpenApiJsonAsync(CancellationToken ct = default)
     {
-        var (_, bytes, _, _, _) = await _transport.FetchBytesAsync("/openapi.json", sendAuth: false, ct).ConfigureAwait(false);
+        var (_, bytes, _, _, _) = await _transport.FetchBytesAsync("/openapi.json", sendAuth: false, ct: ct).ConfigureAwait(false);
         return ParseJsonDocument(bytes);
     }
 
     /// <summary>Fetch the OpenAPI spec as raw YAML text (<c>GET /openapi.yaml</c>).</summary>
     public async Task<string> OpenApiYamlAsync(CancellationToken ct = default)
     {
-        var (_, bytes, _, _, _) = await _transport.FetchBytesAsync("/openapi.yaml", sendAuth: false, ct).ConfigureAwait(false);
+        var (_, bytes, _, _, _) = await _transport.FetchBytesAsync("/openapi.yaml", sendAuth: false, ct: ct).ConfigureAwait(false);
         return System.Text.Encoding.UTF8.GetString(bytes);
     }
 
     /// <summary>Fetch the OpenAPI spec as raw YAML text (<c>GET /openapi.yml</c>).</summary>
     public async Task<string> OpenApiYmlAsync(CancellationToken ct = default)
     {
-        var (_, bytes, _, _, _) = await _transport.FetchBytesAsync("/openapi.yml", sendAuth: false, ct).ConfigureAwait(false);
+        var (_, bytes, _, _, _) = await _transport.FetchBytesAsync("/openapi.yml", sendAuth: false, ct: ct).ConfigureAwait(false);
         return System.Text.Encoding.UTF8.GetString(bytes);
     }
 

@@ -34,7 +34,7 @@ public sealed class AccountsResource : ResourceBase
             HttpMethod.Post,
             "/2010-04-01/Accounts/" + PathSegment.Encode(accountSid) + ".json",
             formBody: request.ToForm(),
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /Accounts/{sid}", 200);
     }
 
@@ -50,7 +50,7 @@ public sealed class AccountsResource : ResourceBase
         var result = await Transport.SendAsync<AccountWithKey>(
             HttpMethod.Post,
             "/2010-04-01/Accounts/" + PathSegment.Encode(accountSid) + "/RotateKey.json",
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /Accounts/{sid}/RotateKey", 200);
     }
 }

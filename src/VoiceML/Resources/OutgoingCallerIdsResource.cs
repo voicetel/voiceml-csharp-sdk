@@ -68,7 +68,7 @@ public sealed class OutgoingCallerIdsResource : ResourceBase
             HttpMethod.Post,
             Path("OutgoingCallerIds"),
             formBody: request.ToForm(),
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /OutgoingCallerIds", 200);
     }
 
@@ -90,7 +90,7 @@ public sealed class OutgoingCallerIdsResource : ResourceBase
             HttpMethod.Post,
             Path("OutgoingCallerIds", sid),
             formBody: request.ToForm(),
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /OutgoingCallerIds/{sid}", 200);
     }
 

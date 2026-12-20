@@ -267,6 +267,9 @@ public sealed record CreateIncomingPhoneNumberOptions : IFormSerializable
     /// <summary>HTTP method for <see cref="StatusCallback"/> (<c>GET</c> or <c>POST</c>).</summary>
     public string? StatusCallbackMethod { get; init; }
 
+    /// <summary>Whether inbound calls to this number look up the caller's CNAM name.</summary>
+    public bool? VoiceCallerIdLookup { get; init; }
+
     /// <inheritdoc/>
     public IEnumerable<KeyValuePair<string, string?>> ToForm()
     {
@@ -283,6 +286,7 @@ public sealed record CreateIncomingPhoneNumberOptions : IFormSerializable
         yield return new("VoiceApplicationSid", VoiceApplicationSid);
         yield return new("StatusCallback", StatusCallback);
         yield return new("StatusCallbackMethod", StatusCallbackMethod);
+        yield return new("VoiceCallerIdLookup", FormHelpers.BoolStr(VoiceCallerIdLookup));
     }
 }
 
@@ -327,6 +331,9 @@ public sealed record UpdateIncomingPhoneNumberOptions : IFormSerializable
     /// <summary>HTTP method for <see cref="StatusCallback"/> (<c>GET</c> or <c>POST</c>).</summary>
     public string? StatusCallbackMethod { get; init; }
 
+    /// <summary>Whether inbound calls to this number look up the caller's CNAM name.</summary>
+    public bool? VoiceCallerIdLookup { get; init; }
+
     /// <inheritdoc/>
     public IEnumerable<KeyValuePair<string, string?>> ToForm()
     {
@@ -342,13 +349,13 @@ public sealed record UpdateIncomingPhoneNumberOptions : IFormSerializable
         yield return new("VoiceApplicationSid", VoiceApplicationSid);
         yield return new("StatusCallback", StatusCallback);
         yield return new("StatusCallbackMethod", StatusCallbackMethod);
+        yield return new("VoiceCallerIdLookup", FormHelpers.BoolStr(VoiceCallerIdLookup));
     }
 }
 
 /// <summary>Body for the type-specific <c>POST /IncomingPhoneNumbers/{Local,Mobile,TollFree}</c>
-/// endpoints. These accept only the phone number and primary voice routing — use
-/// <see cref="CreateIncomingPhoneNumberOptions"/> on the untyped endpoint for fallback and
-/// SMS routing fields.</summary>
+/// endpoints. They accept the same routing fields as the untyped
+/// <see cref="CreateIncomingPhoneNumberOptions"/>; only <see cref="PhoneNumber"/> is required.</summary>
 public sealed record CreateTypedIncomingPhoneNumberOptions : IFormSerializable
 {
     /// <summary>E.164 phone number to claim.</summary>
@@ -357,8 +364,43 @@ public sealed record CreateTypedIncomingPhoneNumberOptions : IFormSerializable
     /// <summary>Primary voice URL.</summary>
     public string? VoiceUrl { get; init; }
 
-    /// <summary>HTTP method for the voice URL (<c>GET</c> or <c>POST</c>).</summary>
+    /// <summary>HTTP method for the voice URL.</summary>
     public string? VoiceMethod { get; init; }
+
+    /// <summary>Voice fallback URL.</summary>
+    public string? VoiceFallbackUrl { get; init; }
+
+    /// <summary>HTTP method for the voice fallback URL.</summary>
+    public string? VoiceFallbackMethod { get; init; }
+
+    /// <summary>Inbound-SMS webhook URL for this number.</summary>
+    public string? SmsUrl { get; init; }
+
+    /// <summary>HTTP method for <see cref="SmsUrl"/> (<c>GET</c> or <c>POST</c>).</summary>
+    public string? SmsMethod { get; init; }
+
+    /// <summary>Called when requesting or executing the TwiML at <see cref="SmsUrl"/> fails.</summary>
+    public string? SmsFallbackUrl { get; init; }
+
+    /// <summary>HTTP method for <see cref="SmsFallbackUrl"/>.</summary>
+    public string? SmsFallbackMethod { get; init; }
+
+    /// <summary>Linked <c>AP…</c> Application SID that supplies the SMS webhook configuration
+    /// for this number.</summary>
+    public string? SmsApplicationSid { get; init; }
+
+    /// <summary>Linked <c>AP…</c> Application SID whose voice configuration wins outright
+    /// over this number's own <c>Voice…</c> fields.</summary>
+    public string? VoiceApplicationSid { get; init; }
+
+    /// <summary>Number-level lifecycle webhook for inbound calls to this number.</summary>
+    public string? StatusCallback { get; init; }
+
+    /// <summary>HTTP method for <see cref="StatusCallback"/> (<c>GET</c> or <c>POST</c>).</summary>
+    public string? StatusCallbackMethod { get; init; }
+
+    /// <summary>Whether inbound calls to this number look up the caller's CNAM name.</summary>
+    public bool? VoiceCallerIdLookup { get; init; }
 
     /// <inheritdoc/>
     public IEnumerable<KeyValuePair<string, string?>> ToForm()
@@ -366,5 +408,16 @@ public sealed record CreateTypedIncomingPhoneNumberOptions : IFormSerializable
         yield return new("PhoneNumber", PhoneNumber);
         yield return new("VoiceUrl", VoiceUrl);
         yield return new("VoiceMethod", VoiceMethod);
+        yield return new("VoiceFallbackUrl", VoiceFallbackUrl);
+        yield return new("VoiceFallbackMethod", VoiceFallbackMethod);
+        yield return new("SmsUrl", SmsUrl);
+        yield return new("SmsMethod", SmsMethod);
+        yield return new("SmsFallbackUrl", SmsFallbackUrl);
+        yield return new("SmsFallbackMethod", SmsFallbackMethod);
+        yield return new("SmsApplicationSid", SmsApplicationSid);
+        yield return new("VoiceApplicationSid", VoiceApplicationSid);
+        yield return new("StatusCallback", StatusCallback);
+        yield return new("StatusCallbackMethod", StatusCallbackMethod);
+        yield return new("VoiceCallerIdLookup", FormHelpers.BoolStr(VoiceCallerIdLookup));
     }
 }

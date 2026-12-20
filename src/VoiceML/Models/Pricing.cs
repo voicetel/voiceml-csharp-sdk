@@ -181,8 +181,9 @@ public sealed record PricingPhoneNumberCountry
     [JsonPropertyName("country")] public string? Country { get; init; }
     /// <summary>ISO 3166-1 alpha-2 country code to which these rates apply.</summary>
     [JsonPropertyName("iso_country")] public string? IsoCountry { get; init; }
-    /// <summary>The returned phone number prices in this page.</summary>
-    [JsonPropertyName("phone_number_prices")] public List<PricingPhoneNumberPrice> PhoneNumberPrices { get; init; } = new();
+    /// <summary>The returned phone number prices. <c>null</c> (like every other field) for an
+    /// ISO country with no pricing data, which answers 200 with an all-null body.</summary>
+    [JsonPropertyName("phone_number_prices")] public List<PricingPhoneNumberPrice>? PhoneNumberPrices { get; init; }
     /// <summary>ISO 4217 currency in which the quoted prices are expressed.</summary>
     [JsonPropertyName("price_unit")] public string? PriceUnit { get; init; }
     /// <summary>Absolute URL of this resource.</summary>

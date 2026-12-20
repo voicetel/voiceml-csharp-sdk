@@ -26,10 +26,10 @@ public sealed class NotificationsResource : ResourceBase
     }
 
     /// <summary>Fetch a single account notification. Always 404 today (compat stub).</summary>
-    public async Task<Notification> GetAsync(
+    public async Task<NotificationFetch> GetAsync(
         string notificationSid, CancellationToken ct = default)
     {
-        var result = await Transport.SendAsync<Notification>(
+        var result = await Transport.SendAsync<NotificationFetch>(
             HttpMethod.Get,
             Path("Notifications", notificationSid),
             ct: ct).ConfigureAwait(false);

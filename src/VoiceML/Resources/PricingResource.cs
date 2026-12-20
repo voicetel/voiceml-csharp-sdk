@@ -71,6 +71,16 @@ public sealed class PricingCountriesResource<T> where T : class
             ?? new PricingCountriesList();
     }
 
+    /// <summary>List countries with explicit paging: <see cref="ListV1PageParams.PageSize"/>,
+    /// <see cref="ListV1PageParams.Page"/> and <see cref="ListV1PageParams.PageToken"/>.</summary>
+    public async Task<PricingCountriesList> ListAsync(ListV1PageParams filter, CancellationToken ct = default)
+    {
+        System.ArgumentNullException.ThrowIfNull(filter);
+        return await _transport.SendAsync<PricingCountriesList>(HttpMethod.Get,
+            _basePath, queryParams: filter.ToQuery(), ct: ct).ConfigureAwait(false)
+            ?? new PricingCountriesList();
+    }
+
     /// <summary>Fetch pricing for one ISO country.</summary>
     public async Task<T> FetchAsync(string isoCountry, CancellationToken ct = default)
     {

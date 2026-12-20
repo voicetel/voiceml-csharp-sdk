@@ -58,7 +58,7 @@ public sealed class KeysResource : ResourceBase
             HttpMethod.Post,
             Path("Keys"),
             formBody: request.ToForm(),
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /Keys", 201);
     }
 
@@ -79,7 +79,7 @@ public sealed class KeysResource : ResourceBase
             HttpMethod.Post,
             Path("Keys", sid),
             formBody: request.ToForm(),
-            ct: ct).ConfigureAwait(false);
+            idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return result ?? throw new ApiException("empty body on POST /Keys/{sid}", 200);
     }
 

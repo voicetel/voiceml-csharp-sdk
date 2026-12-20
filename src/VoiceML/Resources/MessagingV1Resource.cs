@@ -22,7 +22,7 @@ public sealed class MessagingV1Resource
 }
 
 /// <summary>Operations on <c>/v1/Services</c> at the messaging host.
-/// <para><see cref="CreateAsync"/> / <see cref="ListAsync"/> / <see cref="GetAsync"/> /
+/// <para><see cref="CreateAsync"/> / <see cref="ListAsync(int?, System.Threading.CancellationToken)"/> / <see cref="GetAsync"/> /
 /// <see cref="DeleteAsync"/> reuse the shared path; <see cref="UpdateAsync"/>
 /// (<c>POST /v1/Services/{sid}</c>) is unique to Messaging Service.</para></summary>
 public sealed class MessagingV1ServicesResource
@@ -54,6 +54,17 @@ public sealed class MessagingV1ServicesResource
         var query = new[] { new System.Collections.Generic.KeyValuePair<string, string?>("PageSize", pageSize?.ToString()) };
         return await _transport.SendAsync<MessagingServiceList>(HttpMethod.Get,
             "/v1/Services", queryParams: query, ct: ct).ConfigureAwait(false)
+            ?? new MessagingServiceList();
+    }
+
+    /// <summary>List services with explicit paging: <see cref="ListV1PageParams.PageSize"/>,
+    /// <see cref="ListV1PageParams.Page"/> and <see cref="ListV1PageParams.PageToken"/>.
+    /// Route: /v1/Services.</summary>
+    public async Task<MessagingServiceList> ListAsync(ListV1PageParams filter, CancellationToken ct = default)
+    {
+        System.ArgumentNullException.ThrowIfNull(filter);
+        return await _transport.SendAsync<MessagingServiceList>(HttpMethod.Get,
+            "/v1/Services", queryParams: filter.ToQuery(), ct: ct).ConfigureAwait(false)
             ?? new MessagingServiceList();
     }
 

@@ -2,8 +2,8 @@
 
 Official asynchronous .NET client for VoiceML, VoiceTel's Twilio-compatible voice and messaging API.
 
-- SDK version **0.9.5** (API spec 0.9.4). Targets **.NET 8 and .NET 10**; .NET 10 is recommended for new applications. .NET 8 support ends on 2026-11-10.
-- **Verified source snapshot:** at [`334f2ac`](https://github.com/voicetel/voiceml-csharp-sdk/commit/334f2ac5de2dcb49c2e3ea9aa8133ae95c7f7250), the committed public-spec contract tests exercise **346 of 346 operations** in the vendored OpenAPI 0.9.7 document through mocked HTTP, including host routing, authentication, request keys, required parameters and nullable responses.
+- SDK version **0.9.8** (API spec 0.9.8). Targets **.NET 8 and .NET 10**; .NET 10 is recommended for new applications. .NET 8 support ends on 2026-11-10.
+- **Verified source snapshot:** the committed public-spec contract tests exercise **346 of 346 operations** in the vendored OpenAPI 0.9.8 document through mocked HTTP, including host routing, authentication, request keys, required parameters, the `Idempotency-Key` header and nullable responses.
 - **Offline conformance:** **229/229 fixtures** pass on each of .NET 8 and .NET 10 (224 successful responses plus 5 error responses). The five error fixtures are not complete error coverage, and these offline results do not establish live runtime parity.
 - Typed resources, nullable reference annotations, cancellation tokens and lazy asynchronous pagination. Future response enum values are retained as strings and unknown response fields are ignored.
 - [API documentation](https://voicetel.com/docs/api/v0.9/voiceml/) · [Source](https://github.com/voicetel/voiceml-csharp-sdk) · [Changes](CHANGELOG.md)
@@ -139,6 +139,12 @@ The default `MaxRetries` is **2**, for at most three attempts. Set it to zero to
 | POST, PATCH | 429; provable connection-establishment failures such as DNS failure, refused connection or TLS handshake failure |
 
 POST/PATCH requests are not replayed after server errors, read timeouts or connection resets. The SDK does not assume an idempotency key makes replay safe. Caller cancellation propagates unchanged and is never retried.
+
+### Idempotency keys
+
+`client.WithIdempotencyKey(key)` returns a view of the client that sends `Idempotency-Key: <key>` on every POST operation that declares the header (the `/2010-04-01` create and update operations), for example `await client.WithIdempotencyKey(orderId).Calls.CreateAsync(request)`. The view shares the client's connection pool, credentials, hosts and retry policy, and disposing it never disposes the shared connection. Reads, deletes and `/v1` operations never carry the header.
+
+After a request with a key returns 2xx, 3xx or 4xx, a request with the same key and identical body bytes can replay that response for up to 24 hours; reusing a key with a different body returns 409 (error 20040). Keys are scoped to the account, not the URL, so use a distinct key for each logical operation. A key must be non-empty printable ASCII. The header does not change which failures the SDK retries.
 
 `Retry-After` supports delta-seconds and HTTP dates. A value above **60 seconds** raises the rate-limit error immediately, exposing the parsed value as `RateLimitException.RetryAfter` and `RetryAfterSeconds`. Other retries use exponential backoff with full jitter: **0.5 seconds base, 8 seconds maximum**.
 

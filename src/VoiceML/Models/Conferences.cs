@@ -213,6 +213,29 @@ public sealed record EndConferenceRequest : IFormSerializable
     }
 }
 
+/// <summary>Body for <c>POST /Conferences/{sid}</c>. Every field is optional: set
+/// <see cref="Status"/> to <c>completed</c> to end the conference, or set
+/// <see cref="AnnounceUrl"/> to play an announcement to the whole conference.</summary>
+public sealed record UpdateConferenceRequest : IFormSerializable
+{
+    /// <summary><c>completed</c> ends the conference; omit to leave it running.</summary>
+    public string? Status { get; init; }
+
+    /// <summary>Played (audio) or run (TwiML with Play, Say, Pause or Redirect) to the whole conference.</summary>
+    public string? AnnounceUrl { get; init; }
+
+    /// <summary>HTTP method for <see cref="AnnounceUrl"/>: <c>GET</c> or <c>POST</c> (server default <c>POST</c>).</summary>
+    public string? AnnounceMethod { get; init; }
+
+    /// <inheritdoc/>
+    public IEnumerable<KeyValuePair<string, string?>> ToForm()
+    {
+        yield return new("Status", Status);
+        yield return new("AnnounceUrl", AnnounceUrl);
+        yield return new("AnnounceMethod", AnnounceMethod);
+    }
+}
+
 /// <summary>Body for <c>POST /Conferences/{sid}/Participants/{callSid}</c>. At least one of
 /// <see cref="Muted"/> / <see cref="Hold"/> must be set.</summary>
 public sealed record UpdateParticipantRequest : IFormSerializable
@@ -229,6 +252,25 @@ public sealed record UpdateParticipantRequest : IFormSerializable
     /// <summary>Whether this participant coaches another participant.</summary>
     public bool? Coaching { get; init; }
 
+    /// <summary>Played (audio) or run (TwiML with Play, Say, Pause or Redirect) to the
+    /// participant. Refused before the conference starts and while the participant is on hold.</summary>
+    public string? AnnounceUrl { get; init; }
+
+    /// <summary>HTTP method for <see cref="AnnounceUrl"/>: <c>GET</c> or <c>POST</c> (server default <c>POST</c>).</summary>
+    public string? AnnounceMethod { get; init; }
+
+    /// <summary>Played (audio) or run (TwiML with Play, Say, Pause or Redirect) while the participant is on hold.</summary>
+    public string? HoldUrl { get; init; }
+
+    /// <summary>HTTP method for <see cref="HoldUrl"/>: <c>GET</c> or <c>POST</c> (server default <c>GET</c>).</summary>
+    public string? HoldMethod { get; init; }
+
+    /// <summary>Play a beep to the conference when the participant leaves.</summary>
+    public bool? BeepOnExit { get; init; }
+
+    /// <summary>End the conference when the participant leaves.</summary>
+    public bool? EndConferenceOnExit { get; init; }
+
     /// <inheritdoc/>
     public IEnumerable<KeyValuePair<string, string?>> ToForm()
     {
@@ -236,6 +278,12 @@ public sealed record UpdateParticipantRequest : IFormSerializable
         yield return new("Hold", FormHelpers.BoolStr(Hold));
         yield return new("CallSidToCoach", CallSidToCoach);
         yield return new("Coaching", FormHelpers.BoolStr(Coaching));
+        yield return new("AnnounceUrl", AnnounceUrl);
+        yield return new("AnnounceMethod", AnnounceMethod);
+        yield return new("HoldUrl", HoldUrl);
+        yield return new("HoldMethod", HoldMethod);
+        yield return new("BeepOnExit", FormHelpers.BoolStr(BeepOnExit));
+        yield return new("EndConferenceOnExit", FormHelpers.BoolStr(EndConferenceOnExit));
     }
 }
 
@@ -295,6 +343,72 @@ public sealed record CreateParticipantRequest : IFormSerializable
     /// <summary>Space- or comma-separated conference event filter (default <c>start end</c>).</summary>
     public string? ConferenceStatusCallbackEvent { get; init; }
 
+    /// <summary>Played (audio) or run (TwiML) while the conference waits to start. An empty value plays nothing.</summary>
+    public string? WaitUrl { get; init; }
+
+    /// <summary>HTTP method for <see cref="WaitUrl"/>: <c>GET</c> or <c>POST</c> (server default <c>POST</c>).</summary>
+    public string? WaitMethod { get; init; }
+
+    /// <summary><c>true</c>, <c>false</c>, <c>onEnter</c> or <c>onExit</c>. Play a beep to the conference when the participant joins or leaves.</summary>
+    public string? Beep { get; init; }
+
+    /// <summary>Maximum participants (2-250) in the conference; applies when this participant creates it.</summary>
+    public int? MaxParticipants { get; init; }
+
+    /// <summary>Record the participant's call.</summary>
+    public bool? Record { get; init; }
+
+    /// <summary><c>mono</c> or <c>dual</c>.</summary>
+    public string? RecordingChannels { get; init; }
+
+    /// <summary><c>inbound</c>, <c>outbound</c> or <c>both</c>.</summary>
+    public string? RecordingTrack { get; init; }
+
+    /// <summary>Requested when the participant recording's status changes.</summary>
+    public string? RecordingStatusCallback { get; init; }
+
+    /// <summary>HTTP method for <see cref="RecordingStatusCallback"/>: <c>GET</c> or <c>POST</c>.</summary>
+    public string? RecordingStatusCallbackMethod { get; init; }
+
+    /// <summary><c>trim-silence</c> or <c>do-not-trim</c>. Trim leading and trailing silence from the participant recording.</summary>
+    public string? Trim { get; init; }
+
+    /// <summary><c>true</c>, <c>false</c>, <c>record-from-start</c> or <c>do-not-record</c>. Record the conference the participant joins.</summary>
+    public string? ConferenceRecord { get; init; }
+
+    /// <summary><c>trim-silence</c> or <c>do-not-trim</c>.</summary>
+    public string? ConferenceTrim { get; init; }
+
+    /// <summary>Requested when the conference recording's status changes.</summary>
+    public string? ConferenceRecordingStatusCallback { get; init; }
+
+    /// <summary>HTTP method for <see cref="ConferenceRecordingStatusCallback"/>: <c>GET</c> or <c>POST</c>.</summary>
+    public string? ConferenceRecordingStatusCallbackMethod { get; init; }
+
+    /// <summary>Conference recording events to report: <c>in-progress</c>, <c>completed</c>, <c>failed</c>, <c>absent</c>. Each entry is sent as its own repeated form key.</summary>
+    public List<string>? ConferenceRecordingStatusCallbackEvent { get; init; }
+
+    /// <summary><c>Enable</c> or <c>DetectMessageEnd</c>. Detect whether a human, answering machine or fax answered the participant's call.</summary>
+    public string? MachineDetection { get; init; }
+
+    /// <summary>Seconds to attempt detection before answering <c>unknown</c>.</summary>
+    public int? MachineDetectionTimeout { get; init; }
+
+    /// <summary>Milliseconds of speech below which the answerer is taken for a human (1000-6000).</summary>
+    public int? MachineDetectionSpeechThreshold { get; init; }
+
+    /// <summary>Milliseconds of silence after speech that end it (500-5000).</summary>
+    public int? MachineDetectionSpeechEndThreshold { get; init; }
+
+    /// <summary>Milliseconds of initial silence after which the verdict is <c>unknown</c> (2000-10000).</summary>
+    public int? MachineDetectionSilenceTimeout { get; init; }
+
+    /// <summary>Requested with the AnsweredBy verdict of the participant's call; detection on a participant is always asynchronous.</summary>
+    public string? AmdStatusCallback { get; init; }
+
+    /// <summary>HTTP method for <see cref="AmdStatusCallback"/>: <c>GET</c> or <c>POST</c>.</summary>
+    public string? AmdStatusCallbackMethod { get; init; }
+
     /// <inheritdoc/>
     public IEnumerable<KeyValuePair<string, string?>> ToForm()
     {
@@ -315,5 +429,33 @@ public sealed record CreateParticipantRequest : IFormSerializable
         yield return new("ConferenceStatusCallback", ConferenceStatusCallback);
         yield return new("ConferenceStatusCallbackMethod", ConferenceStatusCallbackMethod);
         yield return new("ConferenceStatusCallbackEvent", ConferenceStatusCallbackEvent);
+        yield return new("WaitUrl", WaitUrl);
+        yield return new("WaitMethod", WaitMethod);
+        yield return new("Beep", Beep);
+        yield return new("MaxParticipants", MaxParticipants?.ToString());
+        yield return new("Record", FormHelpers.BoolStr(Record));
+        yield return new("RecordingChannels", RecordingChannels);
+        yield return new("RecordingTrack", RecordingTrack);
+        yield return new("RecordingStatusCallback", RecordingStatusCallback);
+        yield return new("RecordingStatusCallbackMethod", RecordingStatusCallbackMethod);
+        yield return new("Trim", Trim);
+        yield return new("ConferenceRecord", ConferenceRecord);
+        yield return new("ConferenceTrim", ConferenceTrim);
+        yield return new("ConferenceRecordingStatusCallback", ConferenceRecordingStatusCallback);
+        yield return new("ConferenceRecordingStatusCallbackMethod", ConferenceRecordingStatusCallbackMethod);
+        if (ConferenceRecordingStatusCallbackEvent is not null)
+        {
+            foreach (var ev in ConferenceRecordingStatusCallbackEvent)
+            {
+                yield return new("ConferenceRecordingStatusCallbackEvent", ev);
+            }
+        }
+        yield return new("MachineDetection", MachineDetection);
+        yield return new("MachineDetectionTimeout", MachineDetectionTimeout?.ToString());
+        yield return new("MachineDetectionSpeechThreshold", MachineDetectionSpeechThreshold?.ToString());
+        yield return new("MachineDetectionSpeechEndThreshold", MachineDetectionSpeechEndThreshold?.ToString());
+        yield return new("MachineDetectionSilenceTimeout", MachineDetectionSilenceTimeout?.ToString());
+        yield return new("AmdStatusCallback", AmdStatusCallback);
+        yield return new("AmdStatusCallbackMethod", AmdStatusCallbackMethod);
     }
 }
