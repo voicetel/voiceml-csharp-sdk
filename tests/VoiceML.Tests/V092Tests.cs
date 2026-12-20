@@ -118,12 +118,11 @@ public class V092Tests
             FriendlyName = "alerts",
             InboundRequestUrl = "https://example.com/in",
             StickySender = true,
-        });
-        var listed = await client.MessagingV1.Services.ListAsync(pageSize: 25);
-        var fetched = await client.MessagingV1.Services.GetAsync(sid);
-        var updated = await client.MessagingV1.Services.UpdateAsync(sid,
-            new UpdateMessagingServiceRequest { FriendlyName = "renamed" });
-        await client.MessagingV1.Services.DeleteAsync(sid);
+        }, TestContext.Current.CancellationToken);
+        var listed = await client.MessagingV1.Services.ListAsync(pageSize: 25, ct: TestContext.Current.CancellationToken);
+        var fetched = await client.MessagingV1.Services.GetAsync(sid, TestContext.Current.CancellationToken);
+        var updated = await client.MessagingV1.Services.UpdateAsync(sid, new UpdateMessagingServiceRequest { FriendlyName = "renamed" }, TestContext.Current.CancellationToken);
+        await client.MessagingV1.Services.DeleteAsync(sid, TestContext.Current.CancellationToken);
 
         Assert.Equal(sid, created.Sid);
         Assert.StartsWith("MG", created.Sid);
@@ -165,7 +164,7 @@ public class V092Tests
             HttpClient = http,
             MaxRetries = 0,
         });
-        await client.MessagingV1.Services.ListAsync();
+        await client.MessagingV1.Services.ListAsync(ct: TestContext.Current.CancellationToken);
         Assert.NotNull(captured);
         Assert.Equal("msg.acme.com", captured!.Host);
     }
@@ -207,9 +206,9 @@ public class V092Tests
         });
         using var client = NewClient(handler);
 
-        var listed = await client.Pricing.V1.Voice.Countries.ListAsync();
-        var fetched = await client.Pricing.V1.Voice.Countries.FetchAsync("US");
-        var num = await client.Pricing.V1.Voice.Numbers.FetchAsync("+14155550100");
+        var listed = await client.Pricing.V1.Voice.Countries.ListAsync(ct: TestContext.Current.CancellationToken);
+        var fetched = await client.Pricing.V1.Voice.Countries.FetchAsync("US", TestContext.Current.CancellationToken);
+        var num = await client.Pricing.V1.Voice.Numbers.FetchAsync("+14155550100", TestContext.Current.CancellationToken);
 
         Assert.Equal("US", listed.Countries[0].IsoCountry);
         Assert.Equal(new[] { "1" }, fetched.OutboundPrefixPrices[0].Prefixes);
@@ -237,7 +236,7 @@ public class V092Tests
         });
         using var client = NewClient(handler);
 
-        var got = await client.Pricing.V2.Voice.Numbers.FetchAsync("+14155550100", "+15551112222");
+        var got = await client.Pricing.V2.Voice.Numbers.FetchAsync("+14155550100", "+15551112222", TestContext.Current.CancellationToken);
         Assert.Equal("+15551112222", got.OriginationNumber);
         Assert.NotNull(captured);
         Assert.Equal("/v2/Voice/Numbers/%2B14155550100", captured!.AbsolutePath);
@@ -262,7 +261,7 @@ public class V092Tests
         });
         using var client = NewClient(handler);
 
-        var got = await client.Pricing.V2.Trunking.Countries.FetchAsync("US");
+        var got = await client.Pricing.V2.Trunking.Countries.FetchAsync("US", TestContext.Current.CancellationToken);
         Assert.Equal("US", got.TerminatingPrefixPrices[0].FriendlyName);
     }
 
@@ -276,7 +275,7 @@ public class V092Tests
             return Reply(HttpStatusCode.OK, "{\"countries\":[],\"meta\":{\"page\":0}}");
         });
         using var client = NewClient(handler);
-        var listed = await client.Pricing.V1.Messaging.Countries.ListAsync();
+        var listed = await client.Pricing.V1.Messaging.Countries.ListAsync(ct: TestContext.Current.CancellationToken);
         Assert.Empty(listed.Countries);
         Assert.NotNull(captured);
         Assert.Equal("voiceml.voicetel.com", captured!.Host);

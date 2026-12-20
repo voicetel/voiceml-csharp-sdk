@@ -43,7 +43,7 @@ public sealed class RegressionTests : IDisposable
     {
         var count = 0;
         using var client = Client(new SpecContractTests.Handler(_ => { count++; return Task.FromResult(Reply(status)); }));
-        await Assert.ThrowsAsync<ServerException>(() => client.Messages.CreateAsync(Message()));
+        await Assert.ThrowsAsync<ServerException>(() => client.Messages.CreateAsync(Message(), TestContext.Current.CancellationToken));
         Assert.Equal(1, count);
         Assert.Empty(_delays);
     }
@@ -56,7 +56,7 @@ public sealed class RegressionTests : IDisposable
         var count = 0;
         var cause = new TaskCanceledException("read timed out");
         using var client = Client(new SpecContractTests.Handler(_ => { count++; throw cause; }));
-        var ex = await Assert.ThrowsAsync<VoiceMLTimeoutException>(() => get ? (Task)client.Calls.ListAsync() : client.Messages.CreateAsync(Message()));
+        var ex = await Assert.ThrowsAsync<VoiceMLTimeoutException>(() => get ? (Task)client.Calls.ListAsync(ct: TestContext.Current.CancellationToken) : client.Messages.CreateAsync(Message(), TestContext.Current.CancellationToken));
         Assert.Same(cause, ex.InnerException);
         Assert.Equal(get ? 3 : 1, count);
     }
@@ -68,7 +68,7 @@ public sealed class RegressionTests : IDisposable
     {
         var count = 0;
         using var client = Client(new SpecContractTests.Handler(_ => { count++; throw new HttpRequestException("connection reset"); }));
-        var ex = await Assert.ThrowsAsync<ApiException>(() => get ? (Task)client.Calls.ListAsync() : client.Messages.CreateAsync(Message()));
+        var ex = await Assert.ThrowsAsync<ApiException>(() => get ? (Task)client.Calls.ListAsync(ct: TestContext.Current.CancellationToken) : client.Messages.CreateAsync(Message(), TestContext.Current.CancellationToken));
         Assert.IsType<HttpRequestException>(ex.InnerException);
         Assert.Equal(get ? 3 : 1, count);
     }
@@ -85,7 +85,7 @@ public sealed class RegressionTests : IDisposable
             if (++count == 1) throw new HttpRequestException(kind, "not sent", new SocketException((int)SocketError.ConnectionRefused));
             return Task.FromResult(Reply());
         }));
-        await client.Messages.CreateAsync(Message());
+        await client.Messages.CreateAsync(Message(), TestContext.Current.CancellationToken);
         Assert.Equal(2, count);
     }
 
@@ -103,7 +103,7 @@ public sealed class RegressionTests : IDisposable
                 : new RetryConditionHeaderValue(TimeSpan.FromSeconds(3));
             return Task.FromResult(response);
         }));
-        await client.Messages.CreateAsync(Message());
+        await client.Messages.CreateAsync(Message(), TestContext.Current.CancellationToken);
         Assert.Equal(2, count);
         Assert.Single(_delays);
         Assert.InRange(_delays[0].TotalSeconds, date ? 1.8 : 3, 3.1);
@@ -122,7 +122,7 @@ public sealed class RegressionTests : IDisposable
             response.Headers.RetryAfter = date ? new RetryConditionHeaderValue(DateTimeOffset.UtcNow.AddSeconds(120)) : new RetryConditionHeaderValue(TimeSpan.FromSeconds(120));
             return Task.FromResult(response);
         }));
-        var ex = await Assert.ThrowsAsync<RateLimitException>(() => client.Calls.ListAsync());
+        var ex = await Assert.ThrowsAsync<RateLimitException>(() => client.Calls.ListAsync(ct: TestContext.Current.CancellationToken));
         Assert.Equal(1, count);
         Assert.InRange(ex.RetryAfterSeconds ?? 0, 118, 120.1);
         Assert.NotNull(ex.RetryAfter);
@@ -134,7 +134,7 @@ public sealed class RegressionTests : IDisposable
     {
         var count = 0;
         using var client = Client(new SpecContractTests.Handler(_ => Task.FromResult(Reply(++count < 3 ? 503 : 200))));
-        await client.Calls.ListAsync();
+        await client.Calls.ListAsync(ct: TestContext.Current.CancellationToken);
         Assert.Equal(3, count);
         Assert.Equal(2, _delays.Count);
         Assert.InRange(_delays[0].TotalSeconds, 0, 0.5);
@@ -204,12 +204,10 @@ public sealed class RegressionTests : IDisposable
             StartDate = "2026-10-01",
             EndDate = "2026-10-17",
             PageSize = 25,
-        });
-        await client.MonitorAlerts.GetAsync("NO0123456789abcdef0123456789abcdef");
-        await client.Messages.CreateFeedbackAsync(
-            "SM0123456789abcdef0123456789abcdef",
-            new CreateMessageFeedbackRequest { Outcome = MessageFeedbackOutcome.Confirmed });
-        await client.Accounts.RotateKeyAsync(Account);
+        }, TestContext.Current.CancellationToken);
+        await client.MonitorAlerts.GetAsync("NO0123456789abcdef0123456789abcdef", TestContext.Current.CancellationToken);
+        await client.Messages.CreateFeedbackAsync("SM0123456789abcdef0123456789abcdef", new CreateMessageFeedbackRequest { Outcome = MessageFeedbackOutcome.Confirmed }, TestContext.Current.CancellationToken);
+        await client.Accounts.RotateKeyAsync(Account, TestContext.Current.CancellationToken);
         Assert.Equal(new[] { "GET", "GET", "POST", "POST" }, requests.Select(r => r.Method.Method));
         Assert.Equal(new[]
         {
@@ -249,10 +247,9 @@ public sealed class RegressionTests : IDisposable
                + "\"sms_allowed_providers\":[],\"stt_allowed_providers\":[],\"aws_secret_access_key_set\":false,"
                + "\"created_at\":\"2026-10-18T00:00:00Z\",\"updated_at\":\"2026-10-18T00:00:00Z\"}",
         }))));
-        var alerts = await client.MonitorAlerts.ListAsync(new ListMonitorAlertsParams { PageSize = 25 });
-        var feedback = await client.Messages.CreateFeedbackAsync(
-            "SM0123456789abcdef0123456789abcdef", new CreateMessageFeedbackRequest());
-        var rotated = await client.Accounts.RotateKeyAsync(Account);
+        var alerts = await client.MonitorAlerts.ListAsync(new ListMonitorAlertsParams { PageSize = 25 }, TestContext.Current.CancellationToken);
+        var feedback = await client.Messages.CreateFeedbackAsync("SM0123456789abcdef0123456789abcdef", new CreateMessageFeedbackRequest(), TestContext.Current.CancellationToken);
+        var rotated = await client.Accounts.RotateKeyAsync(Account, TestContext.Current.CancellationToken);
         var alert = Assert.Single(alerts.Alerts);
         Assert.Equal("11200", alert.ErrorCode);
         Assert.Equal(MonitorLogLevel.Warning, alert.LogLevel);
@@ -282,26 +279,26 @@ public sealed class RegressionTests : IDisposable
             return Task.FromResult(Reply(200, "{\"alerts\":[{\"sid\":\"NO1\"},{\"sid\":\"NO2\"}],\"meta\":{\"next_page_url\":null}}"));
         }));
         var seen = new List<string>();
-        await foreach (var alert in client.MonitorAlerts.IterateAsync()) seen.Add(alert.Sid);
+        await foreach (var alert in client.MonitorAlerts.IterateAsync(ct: TestContext.Current.CancellationToken)) seen.Add(alert.Sid);
         Assert.Equal(new[] { "NO1", "NO2" }, seen);
         Assert.Equal(1, count);
-        Assert.Null(await client.MonitorAlerts.NextPageAsync(new MonitorAlertList()));
+        Assert.Null(await client.MonitorAlerts.NextPageAsync(new MonitorAlertList(), TestContext.Current.CancellationToken));
     }
 
     [Fact]
     public async Task ErrorCodesNormalizeAndDecodeFailuresKeepTheirCause()
     {
         using var client = Client(new SpecContractTests.Handler(_ => Task.FromResult(Reply(409, "{\"code\":\"20409\",\"status\":409,\"message\":\"conflict\"}"))));
-        var ex = await Assert.ThrowsAsync<ConflictException>(() => client.Accounts.UpdateAsync(Account, new UpdateAccountRequest()));
+        var ex = await Assert.ThrowsAsync<ConflictException>(() => client.Accounts.UpdateAsync(Account, new UpdateAccountRequest(), TestContext.Current.CancellationToken));
         Assert.Equal(20409, ex.Code);
         Assert.Equal("20409", ex.CodeRaw);
         Assert.Equal(409, ex.Status);
         using var badJson = Client(new SpecContractTests.Handler(_ => Task.FromResult(Reply(200, "{\"price\":12}"))));
-        var decode = await Assert.ThrowsAsync<ApiException>(() => badJson.Calls.GetAsync("CA1"));
+        var decode = await Assert.ThrowsAsync<ApiException>(() => badJson.Calls.GetAsync("CA1", TestContext.Current.CancellationToken));
         Assert.Contains("could not decode", decode.Message);
         Assert.IsType<JsonException>(decode.InnerException);
         using var html = Client(new SpecContractTests.Handler(_ => Task.FromResult(Reply(400, "<html>error</html>"))));
-        Assert.Equal("<html>error</html>", (await Assert.ThrowsAsync<BadRequestException>(() => html.Calls.ListAsync())).Body);
+        Assert.Equal("<html>error</html>", (await Assert.ThrowsAsync<BadRequestException>(() => html.Calls.ListAsync(ct: TestContext.Current.CancellationToken))).Body);
     }
 
     [Theory]
@@ -311,10 +308,10 @@ public sealed class RegressionTests : IDisposable
     {
         var urls = new List<string>();
         using var client = Client(new SpecContractTests.Handler(request => { urls.Add(request.RequestUri!.AbsoluteUri); return Task.FromResult(Reply()); }));
-        await client.Calls.GetAsync(value);
-        await client.ConversationsV1.Conversations.GetAsync(value);
-        await client.RoutesV2.PhoneNumbers.GetAsync(value);
-        await client.Pricing.V1.Voice.Numbers.FetchAsync(value);
+        await client.Calls.GetAsync(value, TestContext.Current.CancellationToken);
+        await client.ConversationsV1.Conversations.GetAsync(value, TestContext.Current.CancellationToken);
+        await client.RoutesV2.PhoneNumbers.GetAsync(value, TestContext.Current.CancellationToken);
+        await client.Pricing.V1.Voice.Numbers.FetchAsync(value, TestContext.Current.CancellationToken);
         Assert.Equal(Prefix + "/Calls/" + encoded + ".json", urls[0]);
         Assert.Equal("https://conversations.voicetel.com/v1/Conversations/" + encoded, urls[1]);
         Assert.Equal("https://voiceml.voicetel.com/v2/PhoneNumbers/" + encoded, urls[2]);
@@ -332,14 +329,14 @@ public sealed class RegressionTests : IDisposable
             var body = urls.Count == 1 ? JsonSerializer.Serialize(new { calls = new[] { new { sid = "CA1" } }, next_page_uri = next }) : "{\"calls\":[{\"sid\":\"CA2\"}],\"next_page_uri\":null}";
             return Task.FromResult(Reply(200, body));
         }));
-        var sequence = client.Calls.IterateAsync();
+        var sequence = client.Calls.IterateAsync(ct: TestContext.Current.CancellationToken);
         Assert.Empty(urls);
         var items = new List<Call>();
         await foreach (var item in sequence) items.Add(item);
         Assert.Equal(2, items.Count);
         Assert.Equal("https://voiceml.voicetel.com" + next, urls[1]);
         urls.Clear();
-        await foreach (var item in client.Calls.IterateAsync()) { _ = item; break; }
+        await foreach (var item in client.Calls.IterateAsync(ct: TestContext.Current.CancellationToken)) { _ = item; break; }
         Assert.Single(urls);
     }
 
@@ -349,10 +346,10 @@ public sealed class RegressionTests : IDisposable
         var requests = new List<string>();
         using var client = Client(new SpecContractTests.Handler(r => { requests.Add(r.RequestUri!.AbsoluteUri); return Task.FromResult(Reply()); }));
         var page = new ConversationsV1ConversationList { Meta = new VoiceV1Meta { NextPageUrl = "https://conversations.voicetel.com/v1/Conversations?PageToken=PA%2B" } };
-        await client.ConversationsV1.Conversations.NextPageAsync(page);
+        await client.ConversationsV1.Conversations.NextPageAsync(page, TestContext.Current.CancellationToken);
         Assert.Equal(page.Meta.NextPageUrl, requests.Single());
         foreach (var bad in new[] { "https://evil.example/v1/Conversations", "http://conversations.voicetel.com/v1/Conversations", "https://conversations.voicetel.com:9999/v1/Conversations" })
-            await Assert.ThrowsAsync<VoiceMLException>(() => client.ConversationsV1.Conversations.NextPageAsync(page with { Meta = page.Meta with { NextPageUrl = bad } }));
+            await Assert.ThrowsAsync<VoiceMLException>(() => client.ConversationsV1.Conversations.NextPageAsync(page with { Meta = page.Meta with { NextPageUrl = bad } }, TestContext.Current.CancellationToken));
         Assert.Single(requests);
     }
 
@@ -376,8 +373,8 @@ public sealed class RegressionTests : IDisposable
             Assert.Null(request.Headers.Authorization);
             return Task.FromResult(Reply(200, "RIFF"));
         }));
-        if (downgrade) await Assert.ThrowsAsync<ApiException>(() => client.Recordings.GetAudioAsync("RE1"));
-        else Assert.Equal(4, (await client.Recordings.GetAudioAsync("RE1")).Content.Length);
+        if (downgrade) await Assert.ThrowsAsync<ApiException>(() => client.Recordings.GetAudioAsync("RE1", TestContext.Current.CancellationToken));
+        else Assert.Equal(4, (await client.Recordings.GetAudioAsync("RE1", TestContext.Current.CancellationToken)).Content.Length);
         Assert.Equal(downgrade ? 1 : 2, count);
     }
 
@@ -390,11 +387,11 @@ public sealed class RegressionTests : IDisposable
             Assert.NotEmpty(request.Headers.UserAgent);
             return Task.FromResult(Reply(200, request.RequestUri!.AbsolutePath == "/health" ? "{\"ok\":true}" : ""));
         }));
-        Assert.True((await VoiceMLDiagnostics.HealthAsync(httpClient: http)).Ok);
-        var ex = await Assert.ThrowsAsync<ApiException>(() => VoiceMLDiagnostics.OpenApiJsonAsync(httpClient: http));
+        Assert.True((await VoiceMLDiagnostics.HealthAsync(httpClient: http, ct: TestContext.Current.CancellationToken)).Ok);
+        var ex = await Assert.ThrowsAsync<ApiException>(() => VoiceMLDiagnostics.OpenApiJsonAsync(httpClient: http, ct: TestContext.Current.CancellationToken));
         Assert.IsAssignableFrom<JsonException>(ex.InnerException);
         using var unavailable = new HttpClient(new SpecContractTests.Handler(_ => Task.FromResult(Reply(503))));
-        await Assert.ThrowsAsync<ServerException>(() => VoiceMLDiagnostics.HealthAsync(httpClient: unavailable));
+        await Assert.ThrowsAsync<ServerException>(() => VoiceMLDiagnostics.HealthAsync(httpClient: unavailable, ct: TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -402,9 +399,9 @@ public sealed class RegressionTests : IDisposable
     {
         string? body = null;
         using var client = Client(new SpecContractTests.Handler(async request => { body = await request.Content!.ReadAsStringAsync(); return Reply(); }));
-        await client.Messages.CreateAsync(new CreateMessageRequest { To = "+14155550101", MediaUrl = new() { "https://example.com/a", "https://example.com/b" }, ValidityPeriod = 60, StatusCallbackMethod = "POST" });
+        await client.Messages.CreateAsync(new CreateMessageRequest { To = "+14155550101", MediaUrl = new() { "https://example.com/a", "https://example.com/b" }, ValidityPeriod = 60, StatusCallbackMethod = "POST" }, TestContext.Current.CancellationToken);
         Assert.Equal("To=%2B14155550101&MediaUrl=https%3A%2F%2Fexample.com%2Fa&MediaUrl=https%3A%2F%2Fexample.com%2Fb&ValidityPeriod=60&StatusCallbackMethod=POST", body);
-        await Assert.ThrowsAsync<VoiceMLException>(() => client.Messages.CreateAsync(new CreateMessageRequest { To = "+14155550101" }));
+        await Assert.ThrowsAsync<VoiceMLException>(() => client.Messages.CreateAsync(new CreateMessageRequest { To = "+14155550101" }, TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -436,7 +433,7 @@ public sealed class RegressionTests : IDisposable
         using var handler = new DelayedHandler();
         using var http = new HttpClient(handler) { Timeout = TimeSpan.FromMilliseconds(30) };
         using var client = new VoiceMLClient(new ClientOptions { AccountSid = Account, ApiKey = Key, HttpClient = http, MaxRetries = 1 });
-        var error = await Assert.ThrowsAsync<VoiceMLTimeoutException>(() => get ? (Task)client.Calls.ListAsync() : client.Messages.CreateAsync(Message()));
+        var error = await Assert.ThrowsAsync<VoiceMLTimeoutException>(() => get ? (Task)client.Calls.ListAsync(ct: TestContext.Current.CancellationToken) : client.Messages.CreateAsync(Message(), TestContext.Current.CancellationToken));
         Assert.IsAssignableFrom<OperationCanceledException>(error.InnerException);
         Assert.Equal(get ? 2 : 1, handler.Requests);
     }
@@ -453,10 +450,10 @@ public sealed class RegressionTests : IDisposable
             responses.Add(content);
             return Task.FromResult(new HttpResponseMessage(requests.Count == 1 ? HttpStatusCode.TooManyRequests : HttpStatusCode.OK) { Content = content });
         }));
-        await client.Messages.CreateAsync(Message());
+        await client.Messages.CreateAsync(Message(), TestContext.Current.CancellationToken);
         Assert.Equal(2, requests.Count);
         foreach (var request in requests)
-            await Assert.ThrowsAsync<ObjectDisposedException>(() => request.Content!.ReadAsStringAsync());
+            await Assert.ThrowsAsync<ObjectDisposedException>(() => request.Content!.ReadAsStringAsync(TestContext.Current.CancellationToken));
         Assert.All(responses, content => Assert.True(content.Disposed));
     }
 
@@ -468,7 +465,7 @@ public sealed class RegressionTests : IDisposable
             ? "{\"calls\":[],\"next_page_uri\":\"/next?PageToken=PA1\"}"
             : "{\"calls\":[{\"sid\":\"CA1\"}]}"))));
         var items = new List<Call>();
-        await foreach (var item in client.Calls.IterateAsync()) items.Add(item);
+        await foreach (var item in client.Calls.IterateAsync(ct: TestContext.Current.CancellationToken)) items.Add(item);
         Assert.Single(items);
         Assert.Equal(2, count);
     }
@@ -478,8 +475,8 @@ public sealed class RegressionTests : IDisposable
     {
         var count = 0;
         using var client = Client(new SpecContractTests.Handler(_ => { count++; return Task.FromResult(Reply()); }));
-        await Assert.ThrowsAsync<VoiceMLException>(() => client.Calls.FetchNextPageAsync(new CallList { NextPageUri = "//evil.example/steal" }));
-        await Assert.ThrowsAsync<VoiceMLException>(() => client.ConversationsV1.Conversations.Messages("..").ListAsync());
+        await Assert.ThrowsAsync<VoiceMLException>(() => client.Calls.FetchNextPageAsync(new CallList { NextPageUri = "//evil.example/steal" }, TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<VoiceMLException>(() => client.ConversationsV1.Conversations.Messages("..").ListAsync(ct: TestContext.Current.CancellationToken));
         Assert.Equal(0, count);
     }
 
@@ -488,7 +485,7 @@ public sealed class RegressionTests : IDisposable
     {
         string? body = null;
         using var client = Client(new SpecContractTests.Handler(async r => { body = await r.Content!.ReadAsStringAsync(); return Reply(); }));
-        await client.ConversationsV1.Conversations.CreateAsync(new CreateConversationRequest { Attributes = "{ \"a\" : 1 }" });
+        await client.ConversationsV1.Conversations.CreateAsync(new CreateConversationRequest { Attributes = "{ \"a\" : 1 }" }, TestContext.Current.CancellationToken);
         Assert.Equal("Attributes=%7B%22a%22%3A1%7D", body);
     }
 

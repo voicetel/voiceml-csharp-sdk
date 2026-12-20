@@ -68,13 +68,12 @@ public class V090Phase4Tests
             return Reply(HttpStatusCode.Created, ServiceConversationJson(convSid, state: "active"));
         });
         using var client = NewClient(handler);
-        var c = await client.ConversationsV1.Services.Scope(ChatSvcSid).Conversations.CreateAsync(
-            new CreateServiceConversationRequest
-            {
-                FriendlyName = "eu-thread",
-                State = "active",
-                TimersInactive = "PT5M",
-            });
+        var c = await client.ConversationsV1.Services.Scope(ChatSvcSid).Conversations.CreateAsync(new CreateServiceConversationRequest
+        {
+            FriendlyName = "eu-thread",
+            State = "active",
+            TimersInactive = "PT5M",
+        }, TestContext.Current.CancellationToken);
         Assert.Equal(convSid, c.Sid);
         Assert.Equal(ChatSvcSid, c.ChatServiceSid);
         Assert.NotNull(captured);
@@ -99,8 +98,7 @@ public class V090Phase4Tests
             return Reply(HttpStatusCode.OK, body);
         });
         using var client = NewClient(handler);
-        var list = await client.ConversationsV1.Services.Scope(ChatSvcSid).Conversations.ListAsync(
-            new ListV1PageParams { PageSize = 10 });
+        var list = await client.ConversationsV1.Services.Scope(ChatSvcSid).Conversations.ListAsync(new ListV1PageParams { PageSize = 10 }, TestContext.Current.CancellationToken);
         Assert.Single(list.Conversations);
         Assert.Equal(convSid, list.Conversations[0].Sid);
         Assert.NotNull(list.Meta);
@@ -127,12 +125,11 @@ public class V090Phase4Tests
         });
         using var client = NewClient(handler);
         var scope = client.ConversationsV1.Services.Scope(ChatSvcSid);
-        var c1 = await scope.Conversations.GetAsync(convSid);
+        var c1 = await scope.Conversations.GetAsync(convSid, TestContext.Current.CancellationToken);
         Assert.Equal("active", c1.State);
-        var c2 = await scope.Conversations.UpdateAsync(convSid,
-            new UpdateServiceConversationRequest { State = "closed" });
+        var c2 = await scope.Conversations.UpdateAsync(convSid, new UpdateServiceConversationRequest { State = "closed" }, TestContext.Current.CancellationToken);
         Assert.Equal("closed", c2.State);
-        await scope.Conversations.DeleteAsync(convSid);
+        await scope.Conversations.DeleteAsync(convSid, TestContext.Current.CancellationToken);
         Assert.Equal(3, call);
     }
 
@@ -156,7 +153,7 @@ public class V090Phase4Tests
         });
         using var client = NewClient(handler);
         var msg = await client.ConversationsV1.Services.Scope(ChatSvcSid).Conversations.Messages(convSid)
-            .CreateAsync(new CreateServiceConversationMessageRequest { Author = "alice", Body = "hi" });
+            .CreateAsync(new CreateServiceConversationMessageRequest { Author = "alice", Body = "hi" }, TestContext.Current.CancellationToken);
         Assert.Equal(msgSid, msg.Sid);
         Assert.Equal(ChatSvcSid, msg.ChatServiceSid);
     }
@@ -179,9 +176,9 @@ public class V090Phase4Tests
         });
         using var client = NewClient(handler);
         var msgs = client.ConversationsV1.Services.Scope(ChatSvcSid).Conversations.Messages(convSid);
-        await msgs.GetAsync(msgSid);
-        await msgs.UpdateAsync(msgSid, new UpdateServiceConversationMessageRequest { Body = "edited" });
-        await msgs.DeleteAsync(msgSid);
+        await msgs.GetAsync(msgSid, TestContext.Current.CancellationToken);
+        await msgs.UpdateAsync(msgSid, new UpdateServiceConversationMessageRequest { Body = "edited" }, TestContext.Current.CancellationToken);
+        await msgs.DeleteAsync(msgSid, TestContext.Current.CancellationToken);
         Assert.Equal(3, call);
     }
 
@@ -199,7 +196,7 @@ public class V090Phase4Tests
                 "{\"messages\":[], \"meta\":{\"page\":0,\"page_size\":50,\"key\":\"messages\"}}");
         });
         using var client = NewClient(handler);
-        var list = await client.ConversationsV1.Services.Scope(ChatSvcSid).Conversations.Messages(convSid).ListAsync();
+        var list = await client.ConversationsV1.Services.Scope(ChatSvcSid).Conversations.Messages(convSid).ListAsync(ct: TestContext.Current.CancellationToken);
         Assert.Empty(list.Messages);
     }
 
@@ -230,9 +227,9 @@ public class V090Phase4Tests
         });
         using var client = NewClient(handler);
         var receipts = client.ConversationsV1.Services.Scope(ChatSvcSid).Conversations.Messages(convSid).Receipts(msgSid);
-        var list = await receipts.ListAsync();
+        var list = await receipts.ListAsync(ct: TestContext.Current.CancellationToken);
         Assert.Empty(list.DeliveryReceipts);
-        var r = await receipts.GetAsync(rcptSid);
+        var r = await receipts.GetAsync(rcptSid, TestContext.Current.CancellationToken);
         Assert.Equal("delivered", r.Status);
     }
 
@@ -260,7 +257,7 @@ public class V090Phase4Tests
             {
                 MessagingBindingAddress = "+15551112222",
                 MessagingBindingProxyAddress = "+15553334444",
-            });
+            }, TestContext.Current.CancellationToken);
         Assert.Equal(partSid, p.Sid);
     }
 
@@ -285,10 +282,10 @@ public class V090Phase4Tests
         });
         using var client = NewClient(handler);
         var parts = client.ConversationsV1.Services.Scope(ChatSvcSid).Conversations.Participants(convSid);
-        await parts.ListAsync();
-        await parts.GetAsync(partSid);
-        await parts.UpdateAsync(partSid, new UpdateServiceConversationParticipantRequest { RoleSid = "RLxx" });
-        await parts.DeleteAsync(partSid);
+        await parts.ListAsync(ct: TestContext.Current.CancellationToken);
+        await parts.GetAsync(partSid, TestContext.Current.CancellationToken);
+        await parts.UpdateAsync(partSid, new UpdateServiceConversationParticipantRequest { RoleSid = "RLxx" }, TestContext.Current.CancellationToken);
+        await parts.DeleteAsync(partSid, TestContext.Current.CancellationToken);
         Assert.Equal(4, call);
     }
 
@@ -316,7 +313,7 @@ public class V090Phase4Tests
                 Target = "webhook",
                 ConfigurationUrl = "https://hooks.example.com/c",
                 ConfigurationMethod = "POST",
-            });
+            }, TestContext.Current.CancellationToken);
         Assert.Equal(whSid, wh.Sid);
     }
 
@@ -340,10 +337,10 @@ public class V090Phase4Tests
         });
         using var client = NewClient(handler);
         var whs = client.ConversationsV1.Services.Scope(ChatSvcSid).Conversations.Webhooks(convSid);
-        await whs.ListAsync();
-        await whs.GetAsync(whSid);
-        await whs.UpdateAsync(whSid, new UpdateServiceConversationScopedWebhookRequest { ConfigurationMethod = "GET" });
-        await whs.DeleteAsync(whSid);
+        await whs.ListAsync(ct: TestContext.Current.CancellationToken);
+        await whs.GetAsync(whSid, TestContext.Current.CancellationToken);
+        await whs.UpdateAsync(whSid, new UpdateServiceConversationScopedWebhookRequest { ConfigurationMethod = "GET" }, TestContext.Current.CancellationToken);
+        await whs.DeleteAsync(whSid, TestContext.Current.CancellationToken);
         Assert.Equal(4, call);
     }
 
@@ -374,7 +371,7 @@ public class V090Phase4Tests
                     "{\"identity\":\"alice\"}",
                     "{\"messaging_binding\":{\"address\":\"+15551112222\"}}",
                 },
-            });
+            }, TestContext.Current.CancellationToken);
         Assert.Equal(convSid, c.Sid);
     }
 
@@ -395,8 +392,7 @@ public class V090Phase4Tests
                 "{\"conversations\":[], \"meta\":{\"page\":0,\"page_size\":50,\"key\":\"conversations\"}}");
         });
         using var client = NewClient(handler);
-        var list = await client.ConversationsV1.Services.Scope(ChatSvcSid).ParticipantConversations.ListAsync(
-            new ListServiceParticipantConversationsParams { Identity = "alice", Address = "+14155550103" });
+        var list = await client.ConversationsV1.Services.Scope(ChatSvcSid).ParticipantConversations.ListAsync(new ListServiceParticipantConversationsParams { Identity = "alice", Address = "+14155550103" }, TestContext.Current.CancellationToken);
         Assert.Empty(list.Conversations);
     }
 
@@ -416,7 +412,7 @@ public class V090Phase4Tests
                 "{\"conversations\":[], \"meta\":{\"page\":0,\"page_size\":50,\"key\":\"conversations\"}}");
         });
         using var client = NewClient(handler);
-        var list = await client.ConversationsV1.Services.Scope(ChatSvcSid).Users.Conversations(userSid).ListAsync();
+        var list = await client.ConversationsV1.Services.Scope(ChatSvcSid).Users.Conversations(userSid).ListAsync(ct: TestContext.Current.CancellationToken);
         Assert.Empty(list.Conversations);
     }
 
@@ -439,13 +435,12 @@ public class V090Phase4Tests
             return Reply(HttpStatusCode.Created, ServiceRoleJson(roleSid));
         });
         using var client = NewClient(handler);
-        var r = await client.ConversationsV1.Services.Scope(ChatSvcSid).Roles.CreateAsync(
-            new CreateServiceRoleRequest
-            {
-                FriendlyName = "support",
-                Type = "conversation",
-                Permission = new[] { "sendMessage", "editAnyMessage" },
-            });
+        var r = await client.ConversationsV1.Services.Scope(ChatSvcSid).Roles.CreateAsync(new CreateServiceRoleRequest
+        {
+            FriendlyName = "support",
+            Type = "conversation",
+            Permission = new[] { "sendMessage", "editAnyMessage" },
+        }, TestContext.Current.CancellationToken);
         Assert.Equal(roleSid, r.Sid);
         Assert.Equal(ChatSvcSid, r.ChatServiceSid);
     }
@@ -469,10 +464,10 @@ public class V090Phase4Tests
         });
         using var client = NewClient(handler);
         var roles = client.ConversationsV1.Services.Scope(ChatSvcSid).Roles;
-        await roles.ListAsync();
-        await roles.GetAsync(roleSid);
-        await roles.UpdateAsync(roleSid, new UpdateServiceRoleRequest { Permission = new[] { "x" } });
-        await roles.DeleteAsync(roleSid);
+        await roles.ListAsync(ct: TestContext.Current.CancellationToken);
+        await roles.GetAsync(roleSid, TestContext.Current.CancellationToken);
+        await roles.UpdateAsync(roleSid, new UpdateServiceRoleRequest { Permission = new[] { "x" } }, TestContext.Current.CancellationToken);
+        await roles.DeleteAsync(roleSid, TestContext.Current.CancellationToken);
         Assert.Equal(4, call);
     }
 
@@ -492,8 +487,7 @@ public class V090Phase4Tests
             return Reply(HttpStatusCode.Created, ServiceUserJson(userSid));
         });
         using var client = NewClient(handler);
-        var u = await client.ConversationsV1.Services.Scope(ChatSvcSid).Users.CreateAsync(
-            new CreateServiceUserRequest { Identity = "alice" });
+        var u = await client.ConversationsV1.Services.Scope(ChatSvcSid).Users.CreateAsync(new CreateServiceUserRequest { Identity = "alice" }, TestContext.Current.CancellationToken);
         Assert.Equal(userSid, u.Sid);
     }
 
@@ -516,10 +510,10 @@ public class V090Phase4Tests
         });
         using var client = NewClient(handler);
         var users = client.ConversationsV1.Services.Scope(ChatSvcSid).Users;
-        await users.ListAsync();
-        await users.GetAsync(userSid);
-        await users.UpdateAsync(userSid, new UpdateServiceUserRequest { FriendlyName = "Alice" });
-        await users.DeleteAsync(userSid);
+        await users.ListAsync(ct: TestContext.Current.CancellationToken);
+        await users.GetAsync(userSid, TestContext.Current.CancellationToken);
+        await users.UpdateAsync(userSid, new UpdateServiceUserRequest { FriendlyName = "Alice" }, TestContext.Current.CancellationToken);
+        await users.DeleteAsync(userSid, TestContext.Current.CancellationToken);
         Assert.Equal(4, call);
     }
 
@@ -540,8 +534,7 @@ public class V090Phase4Tests
                 "{\"bindings\":[], \"meta\":{\"page\":0,\"page_size\":50,\"key\":\"bindings\"}}");
         });
         using var client = NewClient(handler);
-        var list = await client.ConversationsV1.Services.Scope(ChatSvcSid).Bindings.ListAsync(
-            new ListServiceBindingsParams { BindingType = "apn", Identity = "alice" });
+        var list = await client.ConversationsV1.Services.Scope(ChatSvcSid).Bindings.ListAsync(new ListServiceBindingsParams { BindingType = "apn", Identity = "alice" }, TestContext.Current.CancellationToken);
         Assert.Empty(list.Bindings);
     }
 
@@ -565,10 +558,10 @@ public class V090Phase4Tests
         });
         using var client = NewClient(handler);
         var bindings = client.ConversationsV1.Services.Scope(ChatSvcSid).Bindings;
-        var b = await bindings.GetAsync(bSid);
+        var b = await bindings.GetAsync(bSid, TestContext.Current.CancellationToken);
         Assert.Equal(bSid, b.Sid);
         Assert.Equal("apn", b.BindingType);
-        await bindings.DeleteAsync(bSid);
+        await bindings.DeleteAsync(bSid, TestContext.Current.CancellationToken);
         Assert.Equal(2, call);
     }
 
@@ -595,14 +588,13 @@ public class V090Phase4Tests
                 "\"url\":\"https://conversations.voicetel.com/v1/Services/" + ChatSvcSid + "/Configuration\"}");
         });
         using var client = NewClient(handler);
-        var cfg = await client.ConversationsV1.Services.Scope(ChatSvcSid).Configuration.FetchAsync();
+        var cfg = await client.ConversationsV1.Services.Scope(ChatSvcSid).Configuration.FetchAsync(TestContext.Current.CancellationToken);
         Assert.True(cfg.ReachabilityEnabled);
-        await client.ConversationsV1.Services.Scope(ChatSvcSid).Configuration.UpdateAsync(
-            new UpdateServiceConfigurationRequest
-            {
-                DefaultConversationCreatorRoleSid = "RLcreator",
-                ReachabilityEnabled = true,
-            });
+        await client.ConversationsV1.Services.Scope(ChatSvcSid).Configuration.UpdateAsync(new UpdateServiceConfigurationRequest
+        {
+            DefaultConversationCreatorRoleSid = "RLcreator",
+            ReachabilityEnabled = true,
+        }, TestContext.Current.CancellationToken);
         Assert.Equal(2, call);
     }
 
@@ -630,17 +622,16 @@ public class V090Phase4Tests
                 "\"url\":\"https://conversations.voicetel.com/v1/Services/" + ChatSvcSid + "/Configuration/Notifications\"}");
         });
         using var client = NewClient(handler);
-        var n = await client.ConversationsV1.Services.Scope(ChatSvcSid).Configuration.Notifications.FetchAsync();
+        var n = await client.ConversationsV1.Services.Scope(ChatSvcSid).Configuration.Notifications.FetchAsync(TestContext.Current.CancellationToken);
         Assert.True(n.LogEnabled);
-        await client.ConversationsV1.Services.Scope(ChatSvcSid).Configuration.Notifications.UpdateAsync(
-            new UpdateServiceNotificationRequest
-            {
-                LogEnabled = true,
-                NewMessageEnabled = true,
-                NewMessageSound = "ring.aiff",
-                AddedToConversationEnabled = false,
-                RemovedFromConversationSound = "default.aiff",
-            });
+        await client.ConversationsV1.Services.Scope(ChatSvcSid).Configuration.Notifications.UpdateAsync(new UpdateServiceNotificationRequest
+        {
+            LogEnabled = true,
+            NewMessageEnabled = true,
+            NewMessageSound = "ring.aiff",
+            AddedToConversationEnabled = false,
+            RemovedFromConversationSound = "default.aiff",
+        }, TestContext.Current.CancellationToken);
         Assert.Equal(2, call);
     }
 
@@ -672,17 +663,16 @@ public class V090Phase4Tests
                 "\"url\":\"https://conversations.voicetel.com/v1/Services/" + ChatSvcSid + "/Configuration/Webhooks\"}");
         });
         using var client = NewClient(handler);
-        var w = await client.ConversationsV1.Services.Scope(ChatSvcSid).Configuration.Webhooks.FetchAsync();
+        var w = await client.ConversationsV1.Services.Scope(ChatSvcSid).Configuration.Webhooks.FetchAsync(TestContext.Current.CancellationToken);
         Assert.Equal("POST", w.Method);
         Assert.NotNull(w.Filters);
         Assert.Equal(2, w.Filters!.Count);
-        await client.ConversationsV1.Services.Scope(ChatSvcSid).Configuration.Webhooks.UpdateAsync(
-            new UpdateServiceWebhookConfigurationRequest
-            {
-                Method = "POST",
-                Filters = new[] { "onMessageAdded", "onConversationUpdated" },
-                PostWebhookUrl = "https://hooks.example.com/post",
-            });
+        await client.ConversationsV1.Services.Scope(ChatSvcSid).Configuration.Webhooks.UpdateAsync(new UpdateServiceWebhookConfigurationRequest
+        {
+            Method = "POST",
+            Filters = new[] { "onMessageAdded", "onConversationUpdated" },
+            PostWebhookUrl = "https://hooks.example.com/post",
+        }, TestContext.Current.CancellationToken);
         Assert.Equal(2, call);
     }
 

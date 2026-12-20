@@ -37,7 +37,7 @@ public class RoutesV2Tests
             return Reply(HttpStatusCode.OK, PayloadJson());
         });
         using var client = NewClient(handler);
-        var rv = await client.RoutesV2.SipDomains.GetAsync(DomainName);
+        var rv = await client.RoutesV2.SipDomains.GetAsync(DomainName, TestContext.Current.CancellationToken);
         Assert.Equal(QQSid, rv.Sid);
         Assert.Equal("us1", rv.VoiceRegion);
         Assert.NotNull(capturedUri);
@@ -58,8 +58,7 @@ public class RoutesV2Tests
             return Reply(HttpStatusCode.OK, PayloadJson());
         });
         using var client = NewClient(handler);
-        await client.RoutesV2.SipDomains.UpdateAsync(DomainName,
-            new UpdateRoutesV2SipDomainRequest { VoiceRegion = "ie1", FriendlyName = "renamed" });
+        await client.RoutesV2.SipDomains.UpdateAsync(DomainName, new UpdateRoutesV2SipDomainRequest { VoiceRegion = "ie1", FriendlyName = "renamed" }, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -74,8 +73,7 @@ public class RoutesV2Tests
             return Reply(HttpStatusCode.OK, PayloadJson());
         });
         using var client = NewClient(handler);
-        await client.RoutesV2.SipDomains.UpdateAsync(DomainName,
-            new UpdateRoutesV2SipDomainRequest { VoiceRegion = "us1" });
+        await client.RoutesV2.SipDomains.UpdateAsync(DomainName, new UpdateRoutesV2SipDomainRequest { VoiceRegion = "us1" }, TestContext.Current.CancellationToken);
     }
 
     // --- Helpers ---

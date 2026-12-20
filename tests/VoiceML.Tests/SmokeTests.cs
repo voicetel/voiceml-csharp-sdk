@@ -96,7 +96,7 @@ public class SmokeTests
             Url = "https://example.com/twiml",
             Record = true,
             TimeLimit = 3600,
-        });
+        }, TestContext.Current.CancellationToken);
         Assert.Equal("CAabc", call.Sid);
     }
 
@@ -117,7 +117,7 @@ public class SmokeTests
         {
             StartTimeGt = "2025-01-01T00:00:00Z",
             StartTimeLt = "2025-12-31T23:59:59Z",
-        });
+        }, TestContext.Current.CancellationToken);
         Assert.NotNull(list);
         Assert.Empty(list.Calls);
     }
@@ -138,9 +138,7 @@ public class SmokeTests
             return Reply(HttpStatusCode.OK, """{"call_sid":"CA1","conference_sid":"CF1","account_sid":"AC0","muted":true,"hold":false,"start_conference_on_enter":true,"end_conference_on_exit":false,"status":"connected","api_version":"2010-04-01","uri":"/x"}""");
         });
         using var client = NewClient(handler);
-        var p = await client.Conferences.UpdateParticipantAsync(
-            "CFconfconfconfconfconfconfconfconfco", CallSid,
-            new UpdateParticipantRequest { Muted = true, Hold = false });
+        var p = await client.Conferences.UpdateParticipantAsync("CFconfconfconfconfconfconfconfconfco", CallSid, new UpdateParticipantRequest { Muted = true, Hold = false }, TestContext.Current.CancellationToken);
         Assert.True(p.Muted);
         Assert.False(p.Hold);
     }
@@ -155,7 +153,7 @@ public class SmokeTests
         var handler = new MockHandler(_ => Reply(HttpStatusCode.Unauthorized,
             """{"code":20003,"message":"Authentication Error - No credentials provided"}"""));
         using var client = NewClient(handler);
-        var ex = await Assert.ThrowsAsync<AuthenticationException>(() => client.Calls.GetAsync(CallSid));
+        var ex = await Assert.ThrowsAsync<AuthenticationException>(() => client.Calls.GetAsync(CallSid, TestContext.Current.CancellationToken));
         Assert.Equal(401, ex.StatusCode);
         Assert.Equal(20003, ex.Code);
     }
@@ -166,7 +164,7 @@ public class SmokeTests
         var handler = new MockHandler(_ => Reply(HttpStatusCode.NotFound,
             """{"code":20404,"message":"Not Found","status":404}"""));
         using var client = NewClient(handler);
-        var ex = await Assert.ThrowsAsync<NotFoundException>(() => client.Calls.GetAsync(CallSid));
+        var ex = await Assert.ThrowsAsync<NotFoundException>(() => client.Calls.GetAsync(CallSid, TestContext.Current.CancellationToken));
         Assert.Equal(404, ex.StatusCode);
     }
 
@@ -182,7 +180,7 @@ public class SmokeTests
         });
         // Disable retries so the 429 surfaces immediately.
         using var client = NewClient(handler, maxRetries: 0);
-        var ex = await Assert.ThrowsAsync<RateLimitException>(() => client.Calls.GetAsync(CallSid));
+        var ex = await Assert.ThrowsAsync<RateLimitException>(() => client.Calls.GetAsync(CallSid, TestContext.Current.CancellationToken));
         Assert.Equal(429, ex.StatusCode);
         Assert.Equal(5.0, ex.RetryAfterSeconds);
     }
@@ -194,8 +192,7 @@ public class SmokeTests
             """{"code":20501,"message":"Not Implemented"}"""));
         using var client = NewClient(handler);
         var ex = await Assert.ThrowsAsync<NotImplementedAPIException>(
-            () => client.Calls.SendUserDefinedMessageAsync(CallSid,
-                new CreateUserDefinedMessageRequest { Content = "{}" }));
+            () => client.Calls.SendUserDefinedMessageAsync(CallSid, new CreateUserDefinedMessageRequest { Content = "{}" }, TestContext.Current.CancellationToken));
         Assert.Equal(501, ex.StatusCode);
     }
 
@@ -206,7 +203,7 @@ public class SmokeTests
             """{"code":20409,"message":"Queue has waiting members"}"""));
         using var client = NewClient(handler);
         var ex = await Assert.ThrowsAsync<ConflictException>(
-            () => client.Queues.DeleteAsync("QU01234567890123456789012345678901"));
+            () => client.Queues.DeleteAsync("QU01234567890123456789012345678901", TestContext.Current.CancellationToken));
         Assert.Equal(409, ex.StatusCode);
         Assert.Equal(20409, ex.Code);
         Assert.IsAssignableFrom<ApiException>(ex);
@@ -231,7 +228,7 @@ public class SmokeTests
                 $$"""{"sid":"CA1","account_sid":"{{Sid}}","status":"completed","direction":"outbound-api","api_version":"2010-04-01","uri":"/x","date_created":"2025","date_updated":"2025"}""");
         });
         using var client = NewClient(handler, maxRetries: 1);
-        var call = await client.Calls.GetAsync(CallSid);
+        var call = await client.Calls.GetAsync(CallSid, TestContext.Current.CancellationToken);
         Assert.Equal("CA1", call.Sid);
         Assert.Equal(2, calls);
     }
@@ -250,7 +247,7 @@ public class SmokeTests
             return Reply(HttpStatusCode.OK, """{"calls":[],"page":0,"page_size":50}""");
         });
         using var client = NewClient(handler);
-        await client.Calls.ListAsync();
+        await client.Calls.ListAsync(ct: TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -263,7 +260,7 @@ public class SmokeTests
                 $$"""{"sid":"{{CallSid}}","account_sid":"{{Sid}}","status":"completed","direction":"outbound-api","api_version":"2010-04-01","uri":"/x","date_created":"2025","date_updated":"2025"}""");
         });
         using var client = NewClient(handler);
-        await client.Calls.GetAsync(CallSid);
+        await client.Calls.GetAsync(CallSid, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -282,7 +279,7 @@ public class SmokeTests
             return resp;
         });
         using var client = NewClient(handler);
-        var audio = await client.Recordings.GetAudioAsync(sid);
+        var audio = await client.Recordings.GetAudioAsync(sid, TestContext.Current.CancellationToken);
         Assert.Equal(4, audio.Content.Length);
     }
 
@@ -306,7 +303,7 @@ public class SmokeTests
             AuthToken = "tok-from-authtoken",
             HttpClient = http,
         });
-        await client.Calls.ListAsync();
+        await client.Calls.ListAsync(ct: TestContext.Current.CancellationToken);
 
         var expected = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{Sid}:tok-from-authtoken"));
         Assert.Equal(expected, observedAuth);
@@ -328,7 +325,7 @@ public class SmokeTests
             ApiKey = "tok-from-apikey",
             HttpClient = http,
         });
-        await client.Calls.ListAsync();
+        await client.Calls.ListAsync(ct: TestContext.Current.CancellationToken);
 
         var expected = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{Sid}:tok-from-apikey"));
         Assert.Equal(expected, observedAuth);
@@ -358,7 +355,7 @@ public class SmokeTests
         var handler = new MockHandler(_ => Reply(HttpStatusCode.BadRequest,
             """{"code":21211,"message":"Invalid 'To' Phone Number","more_info":"https://www.twilio.com/docs/errors/21211","status":400}"""));
         using var client = NewClient(handler);
-        var ex = await Assert.ThrowsAsync<BadRequestException>(() => client.Calls.GetAsync(CallSid));
+        var ex = await Assert.ThrowsAsync<BadRequestException>(() => client.Calls.GetAsync(CallSid, TestContext.Current.CancellationToken));
         Assert.Equal("https://www.twilio.com/docs/errors/21211", ex.MoreInfo);
         Assert.Equal(21211, ex.Code);
     }
@@ -369,7 +366,7 @@ public class SmokeTests
         var handler = new MockHandler(_ => Reply(HttpStatusCode.NotFound,
             """{"code":20404,"message":"Not Found"}"""));
         using var client = NewClient(handler);
-        var ex = await Assert.ThrowsAsync<NotFoundException>(() => client.Calls.GetAsync(CallSid));
+        var ex = await Assert.ThrowsAsync<NotFoundException>(() => client.Calls.GetAsync(CallSid, TestContext.Current.CancellationToken));
         Assert.Null(ex.MoreInfo);
     }
 
@@ -395,8 +392,7 @@ public class SmokeTests
             return Reply(HttpStatusCode.OK, json);
         });
         using var client = NewClient(handler);
-        var list = await client.IncomingPhoneNumbers.ListAsync(
-            new ListIncomingPhoneNumbersOptions { PhoneNumber = "+14155550100" });
+        var list = await client.IncomingPhoneNumbers.ListAsync(new ListIncomingPhoneNumbersOptions { PhoneNumber = "+14155550100" }, TestContext.Current.CancellationToken);
 
         Assert.Single(list.IncomingPhoneNumbers);
         var pn = list.IncomingPhoneNumbers[0];
@@ -436,7 +432,7 @@ public class SmokeTests
             VoiceApplicationSid = AppSid,
             StatusCallback = "https://example.com/number-status",
             StatusCallbackMethod = "POST",
-        });
+        }, TestContext.Current.CancellationToken);
         Assert.Equal(PhoneSid, pn.Sid);
         Assert.StartsWith("PN", pn.Sid);
     }
@@ -452,7 +448,7 @@ public class SmokeTests
             return Reply(HttpStatusCode.OK, json);
         });
         using var client = NewClient(handler);
-        var pn = await client.IncomingPhoneNumbers.GetAsync(PhoneSid);
+        var pn = await client.IncomingPhoneNumbers.GetAsync(PhoneSid, TestContext.Current.CancellationToken);
         Assert.Equal(PhoneSid, pn.Sid);
     }
 
@@ -478,7 +474,7 @@ public class SmokeTests
             VoiceApplicationSid = AppSid,
             StatusCallback = "https://example.com/number-status",
             StatusCallbackMethod = "GET",
-        });
+        }, TestContext.Current.CancellationToken);
         Assert.Equal("https://example.com/new-voice", pn.VoiceUrl);
     }
 
@@ -492,7 +488,7 @@ public class SmokeTests
             return new HttpResponseMessage(HttpStatusCode.NoContent);
         });
         using var client = NewClient(handler);
-        await client.IncomingPhoneNumbers.DeleteAsync(PhoneSid); // does not throw
+        await client.IncomingPhoneNumbers.DeleteAsync(PhoneSid, TestContext.Current.CancellationToken); // does not throw
     }
 
     // -----------------------------------------------------------------------
@@ -526,7 +522,7 @@ public class SmokeTests
             Extension = "123",
             StatusCallback = "https://example.com/validation-status",
             StatusCallbackMethod = "POST",
-        });
+        }, TestContext.Current.CancellationToken);
         Assert.Equal("123456", vr.ValidationCode);
         Assert.Equal(CallSid, vr.CallSid);
         Assert.Equal("+14155550100", vr.PhoneNumber);
@@ -549,7 +545,7 @@ public class SmokeTests
             return Reply(HttpStatusCode.OK, json);
         });
         using var client = NewClient(handler);
-        var rec = await client.Recordings.GetAsync(RecSid);
+        var rec = await client.Recordings.GetAsync(RecSid, ct: TestContext.Current.CancellationToken);
         Assert.Equal(mediaUrl, rec.MediaUrl);
     }
 
@@ -563,7 +559,7 @@ public class SmokeTests
             return Reply(HttpStatusCode.OK, json);
         });
         using var client = NewClient(handler);
-        var rec = await client.Recordings.GetAsync(RecSid);
+        var rec = await client.Recordings.GetAsync(RecSid, ct: TestContext.Current.CancellationToken);
         Assert.Null(rec.MediaUrl);
     }
 
@@ -578,7 +574,7 @@ public class SmokeTests
             return Reply(HttpStatusCode.OK, json);
         });
         using var client = NewClient(handler);
-        var pn = await client.IncomingPhoneNumbers.GetAsync(PhoneSid);
+        var pn = await client.IncomingPhoneNumbers.GetAsync(PhoneSid, TestContext.Current.CancellationToken);
         Assert.Equal("local", pn.Type);
     }
 
@@ -592,7 +588,7 @@ public class SmokeTests
         var handler = new MockHandler(_ => Reply(HttpStatusCode.OK,
             """{"call_sid":"CA1","conference_sid":"CF1","account_sid":"AC0","muted":false,"hold":false,"coaching":true,"call_sid_to_coach":"CA2","queue_time":"15","start_conference_on_enter":true,"end_conference_on_exit":false,"status":"connected","api_version":"2010-04-01","uri":"/x"}"""));
         using var client = NewClient(handler);
-        var p = await client.Conferences.GetParticipantAsync("CFconfconfconfconfconfconfconfconfco", CallSid);
+        var p = await client.Conferences.GetParticipantAsync("CFconfconfconfconfconfconfconfconfco", CallSid, TestContext.Current.CancellationToken);
         Assert.True(p.Coaching);
         Assert.Equal("CA2", p.CallSidToCoach);
         Assert.Equal("15", p.QueueTime);
@@ -605,7 +601,7 @@ public class SmokeTests
             "{\"sid\":\"" + RecSid + "\",\"account_sid\":\"" + Sid + "\",\"call_sid\":\"" + CallSid + "\"," +
             "\"status\":\"completed\",\"source\":\"StartConferenceRecordingAPI\",\"error_code\":13227,\"uri\":\"/x\"}"));
         using var client = NewClient(handler);
-        var rec = await client.Recordings.GetAsync(RecSid);
+        var rec = await client.Recordings.GetAsync(RecSid, ct: TestContext.Current.CancellationToken);
         Assert.Equal("StartConferenceRecordingAPI", rec.Source);
         Assert.Equal(13227, rec.ErrorCode);
     }
@@ -617,7 +613,7 @@ public class SmokeTests
             "{\"sid\":\"" + RecSid + "\",\"account_sid\":\"" + Sid + "\",\"call_sid\":\"" + CallSid + "\"," +
             "\"status\":\"completed\",\"uri\":\"/x\"}"));
         using var client = NewClient(handler);
-        var rec = await client.Recordings.GetAsync(RecSid);
+        var rec = await client.Recordings.GetAsync(RecSid, ct: TestContext.Current.CancellationToken);
         Assert.Null(rec.ErrorCode);
     }
 
@@ -644,7 +640,7 @@ public class SmokeTests
             EndTime = "2025-06-30",
             EndTimeLt = "2025-07-01",
             EndTimeGt = "2025-06-01",
-        });
+        }, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -668,7 +664,7 @@ public class SmokeTests
             CallSid = CallSid,
             Page = 0,
             PageSize = 50,
-        });
+        }, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -683,7 +679,7 @@ public class SmokeTests
                 """{"sid":"QUabc","account_sid":"AC0","friendly_name":"support","current_size":0,"max_size":0,"average_wait_time":0,"date_created":"2025-01-01","date_updated":"2025-01-01","uri":"/x"}""");
         });
         using var client = NewClient(handler);
-        var q = await client.Queues.CreateAsync(new CreateQueueRequest { FriendlyName = "support", MaxSize = 0 });
+        var q = await client.Queues.CreateAsync(new CreateQueueRequest { FriendlyName = "support", MaxSize = 0 }, TestContext.Current.CancellationToken);
         Assert.Equal(0, q.MaxSize);
     }
 
@@ -697,7 +693,7 @@ public class SmokeTests
             return Reply(HttpStatusCode.OK, """{"calls":[],"page":0,"page_size":50}""");
         });
         using var client = NewClient(handler);
-        await client.Calls.ListAsync(new ListCallsParams { PageToken = "cursor-abc123" });
+        await client.Calls.ListAsync(new ListCallsParams { PageToken = "cursor-abc123" }, TestContext.Current.CancellationToken);
     }
 
     [Theory]
@@ -715,7 +711,7 @@ public class SmokeTests
                 $"{{\"usage_records\":[{{\"category\":{json}}}],\"uri\":\"/usage\"}}");
         });
         using var client = NewClient(handler);
-        var page = await client.UsageRecords.ListAsync(new ListUsageRecordsParams { Category = category });
+        var page = await client.UsageRecords.ListAsync(new ListUsageRecordsParams { Category = category }, TestContext.Current.CancellationToken);
         Assert.Equal(category, Assert.Single(page.UsageRecords).Category);
     }
 
@@ -752,7 +748,7 @@ public class SmokeTests
             ConferenceStatusCallback = "https://example.com/conf-status",
             ConferenceStatusCallbackMethod = "POST",
             ConferenceStatusCallbackEvent = "start,end",
-        });
+        }, TestContext.Current.CancellationToken);
     }
 
     // -----------------------------------------------------------------------
@@ -779,8 +775,7 @@ public class SmokeTests
                 """);
         });
         using var client = NewClient(handler);
-        var rec = await client.Conferences.UpdateRecordingAsync(confSid, RecSid,
-            new UpdateConferenceRecordingRequest { Status = "paused", PauseBehavior = "skip" });
+        var rec = await client.Conferences.UpdateRecordingAsync(confSid, RecSid, new UpdateConferenceRecordingRequest { Status = "paused", PauseBehavior = "skip" }, TestContext.Current.CancellationToken);
         Assert.Equal("paused", rec.Status);
     }
 
@@ -810,7 +805,7 @@ public class SmokeTests
             SmsFallbackUrl = "https://example.com/sms-fallback",
             SmsFallbackMethod = "GET",
             PublicApplicationConnectEnabled = true,
-        });
+        }, TestContext.Current.CancellationToken);
         Assert.Equal(AppSid, app.Sid);
     }
 
@@ -839,7 +834,7 @@ public class SmokeTests
             SmsFallbackUrl = "https://example.com/sms-fallback2",
             SmsFallbackMethod = "POST",
             PublicApplicationConnectEnabled = false,
-        });
+        }, TestContext.Current.CancellationToken);
         Assert.Equal(AppSid, app.Sid);
     }
 
@@ -872,7 +867,7 @@ public class SmokeTests
             Body = "scheduled-hello",
             SendAt = "2026-12-01T10:00:00Z",
             ScheduleType = "fixed",
-        });
+        }, TestContext.Current.CancellationToken);
         Assert.Equal(msgSid, msg.Sid);
         Assert.Equal("scheduled", msg.Status);
     }
@@ -906,7 +901,7 @@ public class SmokeTests
             StatusCallbackUrl = "https://example.com/transcription-status",
             StatusCallbackMethod = "POST",
             StatusCallbackEvents = "completed",
-        });
+        }, TestContext.Current.CancellationToken);
         Assert.Equal("in-progress", t.Status);
     }
 
@@ -930,7 +925,7 @@ public class SmokeTests
             MessageDate = "2026-05-01",
             MessageDateLt = "2026-05-02",
             MessageDateGt = "2026-04-30",
-        });
+        }, TestContext.Current.CancellationToken);
     }
 
     // -----------------------------------------------------------------------
@@ -964,7 +959,7 @@ public class SmokeTests
         });
         using var client = NewClient(handler);
         var collected = new List<Call>();
-        await foreach (var call in client.Calls.IterateAsync(new ListCallsParams { PageSize = 2 }))
+        await foreach (var call in client.Calls.IterateAsync(new ListCallsParams { PageSize = 2 }, TestContext.Current.CancellationToken))
         {
             collected.Add(call);
         }
@@ -1000,7 +995,7 @@ public class SmokeTests
         });
         using var client = NewClient(handler);
         var collected = new List<Conference>();
-        await foreach (var conf in client.Conferences.IterateAsync(new ListConferencesParams { PageSize = 2 }))
+        await foreach (var conf in client.Conferences.IterateAsync(new ListConferencesParams { PageSize = 2 }, TestContext.Current.CancellationToken))
         {
             collected.Add(conf);
         }
@@ -1036,7 +1031,7 @@ public class SmokeTests
         });
         using var client = NewClient(handler);
         var collected = new List<Recording>();
-        await foreach (var rec in client.Recordings.IterateAsync(new ListRecordingsParams { PageSize = 2 }))
+        await foreach (var rec in client.Recordings.IterateAsync(new ListRecordingsParams { PageSize = 2 }, TestContext.Current.CancellationToken))
         {
             collected.Add(rec);
         }
@@ -1072,7 +1067,7 @@ public class SmokeTests
         });
         using var client = NewClient(handler);
         var collected = new List<Queue>();
-        await foreach (var q in client.Queues.IterateAsync(new ListPageParams { PageSize = 2 }))
+        await foreach (var q in client.Queues.IterateAsync(new ListPageParams { PageSize = 2 }, TestContext.Current.CancellationToken))
         {
             collected.Add(q);
         }
@@ -1098,7 +1093,7 @@ public class SmokeTests
         });
         using var client = NewClient(handler);
         var collected = new List<Call>();
-        await foreach (var call in client.Calls.IterateAsync())
+        await foreach (var call in client.Calls.IterateAsync(ct: TestContext.Current.CancellationToken))
         {
             collected.Add(call);
         }

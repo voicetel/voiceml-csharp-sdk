@@ -59,7 +59,7 @@ public class SipTests
             VoiceMethod = "POST",
             SipRegistration = false,
             Secure = true,
-        });
+        }, TestContext.Current.CancellationToken);
         Assert.Equal(DomainSid, d.Sid);
     }
 
@@ -79,11 +79,11 @@ public class SipTests
             };
         });
         using var client = NewClient(handler);
-        var list = await client.Sip.Domains.ListAsync();
+        var list = await client.Sip.Domains.ListAsync(ct: TestContext.Current.CancellationToken);
         Assert.Single(list.Domains);
-        Assert.Equal(DomainSid, (await client.Sip.Domains.GetAsync(DomainSid)).Sid);
-        await client.Sip.Domains.UpdateAsync(DomainSid, new UpdateSipDomainRequest { FriendlyName = "renamed" });
-        await client.Sip.Domains.DeleteAsync(DomainSid);
+        Assert.Equal(DomainSid, (await client.Sip.Domains.GetAsync(DomainSid, TestContext.Current.CancellationToken)).Sid);
+        await client.Sip.Domains.UpdateAsync(DomainSid, new UpdateSipDomainRequest { FriendlyName = "renamed" }, TestContext.Current.CancellationToken);
+        await client.Sip.Domains.DeleteAsync(DomainSid, TestContext.Current.CancellationToken);
         Assert.Equal(4, call);
     }
 
@@ -102,10 +102,10 @@ public class SipTests
             };
         });
         using var client = NewClient(handler);
-        var cl = await client.Sip.CredentialLists.CreateAsync(new CreateSipCredentialListRequest { FriendlyName = "office-handsets" });
+        var cl = await client.Sip.CredentialLists.CreateAsync(new CreateSipCredentialListRequest { FriendlyName = "office-handsets" }, TestContext.Current.CancellationToken);
         Assert.Equal(CLSid, cl.Sid);
-        await client.Sip.CredentialLists.GetAsync(CLSid);
-        await client.Sip.CredentialLists.DeleteAsync(CLSid);
+        await client.Sip.CredentialLists.GetAsync(CLSid, TestContext.Current.CancellationToken);
+        await client.Sip.CredentialLists.DeleteAsync(CLSid, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -123,10 +123,9 @@ public class SipTests
             return Reply(HttpStatusCode.OK, CredentialJson());
         });
         using var client = NewClient(handler);
-        var cred = await client.Sip.CredentialLists.CreateCredentialAsync(CLSid,
-            new CreateSipCredentialRequest { Username = "alice", Password = "hunter2" });
+        var cred = await client.Sip.CredentialLists.CreateCredentialAsync(CLSid, new CreateSipCredentialRequest { Username = "alice", Password = "hunter2" }, TestContext.Current.CancellationToken);
         Assert.Equal("alice", cred.Username);
-        await client.Sip.CredentialLists.GetCredentialAsync(CLSid, CRSid);
+        await client.Sip.CredentialLists.GetCredentialAsync(CLSid, CRSid, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -134,9 +133,9 @@ public class SipTests
     {
         var handler = new MockHandler(req => Reply(HttpStatusCode.OK, AclJson()));
         using var client = NewClient(handler);
-        var acl = await client.Sip.IpAccessControlLists.CreateAsync(new CreateSipIpAccessControlListRequest { FriendlyName = "carrier-allowlist" });
+        var acl = await client.Sip.IpAccessControlLists.CreateAsync(new CreateSipIpAccessControlListRequest { FriendlyName = "carrier-allowlist" }, TestContext.Current.CancellationToken);
         Assert.Equal(ACLSid, acl.Sid);
-        await client.Sip.IpAccessControlLists.GetAsync(ACLSid);
+        await client.Sip.IpAccessControlLists.GetAsync(ACLSid, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -157,7 +156,7 @@ public class SipTests
             FriendlyName = "carrier-edge-1",
             IpAddress = "203.0.113.10",
             CidrPrefixLength = 32,
-        });
+        }, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -171,8 +170,7 @@ public class SipTests
             return Reply(HttpStatusCode.OK, AuthMappingJson());
         });
         using var client = NewClient(handler);
-        await client.Sip.Domains.CreateAuthCallsCredentialListMappingAsync(DomainSid,
-            new CreateSipCredentialListMappingRequest { CredentialListSid = CLSid });
+        await client.Sip.Domains.CreateAuthCallsCredentialListMappingAsync(DomainSid, new CreateSipCredentialListMappingRequest { CredentialListSid = CLSid }, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -184,8 +182,7 @@ public class SipTests
             return Reply(HttpStatusCode.OK, AuthMappingJson());
         });
         using var client = NewClient(handler);
-        await client.Sip.Domains.CreateAuthCallsIpAccessControlListMappingAsync(DomainSid,
-            new CreateSipIpAccessControlListMappingRequest { IpAccessControlListSid = ACLSid });
+        await client.Sip.Domains.CreateAuthCallsIpAccessControlListMappingAsync(DomainSid, new CreateSipIpAccessControlListMappingRequest { IpAccessControlListSid = ACLSid }, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -197,8 +194,7 @@ public class SipTests
             return Reply(HttpStatusCode.OK, AuthMappingJson());
         });
         using var client = NewClient(handler);
-        await client.Sip.Domains.CreateAuthRegistrationsCredentialListMappingAsync(DomainSid,
-            new CreateSipCredentialListMappingRequest { CredentialListSid = CLSid });
+        await client.Sip.Domains.CreateAuthRegistrationsCredentialListMappingAsync(DomainSid, new CreateSipCredentialListMappingRequest { CredentialListSid = CLSid }, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -210,8 +206,7 @@ public class SipTests
             return Reply(HttpStatusCode.OK, MappingJson());
         });
         using var client = NewClient(handler);
-        await client.Sip.Domains.CreateCredentialListMappingAsync(DomainSid,
-            new CreateSipCredentialListMappingRequest { CredentialListSid = CLSid });
+        await client.Sip.Domains.CreateCredentialListMappingAsync(DomainSid, new CreateSipCredentialListMappingRequest { CredentialListSid = CLSid }, TestContext.Current.CancellationToken);
     }
 
     // --- Helpers --------------------------------------------------------------

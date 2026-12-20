@@ -46,7 +46,7 @@ public class V099Tests
         var (client, seen, http) = Make();
         using var _ = http;
         using var __ = client;
-        await client.Calls.StartRecordingAsync("CA1", new StartRecordingRequest { Trim = "trim-silence" });
+        await client.Calls.StartRecordingAsync("CA1", new StartRecordingRequest { Trim = "trim-silence" }, TestContext.Current.CancellationToken);
         Assert.EndsWith("/Calls/CA1/Recordings.json", seen.Request!.RequestUri!.AbsolutePath);
         Assert.Equal(HttpMethod.Post, seen.Request.Method);
         Assert.Equal("trim-silence", Form(seen)["Trim"]);
@@ -58,7 +58,7 @@ public class V099Tests
         var (client, seen, http) = Make();
         using var _ = http;
         using var __ = client;
-        await client.Calls.StartRecordingAsync("CA1", new StartRecordingRequest { RecordingChannels = "dual" });
+        await client.Calls.StartRecordingAsync("CA1", new StartRecordingRequest { RecordingChannels = "dual" }, TestContext.Current.CancellationToken);
         var form = Form(seen);
         Assert.Equal("dual", form["RecordingChannels"]);
         Assert.DoesNotContain("Trim", form.Keys);
