@@ -1,16 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
 
     <PackageId>VoiceML</PackageId>
-    <Version>0.9.8</Version>
-    <AssemblyVersion>0.9.8.0</AssemblyVersion>
-    <FileVersion>0.9.8.0</FileVersion>
+    <Version>0.9.9</Version>
+    <AssemblyVersion>0.9.9.0</AssemblyVersion>
+    <FileVersion>0.9.9.0</FileVersion>
     <Authors>VoiceTel</Authors>
     <Company>VoiceTel</Company>
     <Product>VoiceML</Product>
@@ -31,10 +31,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- SourceLink 11 pulls System.IO.Hashing 11, which supports net10.0 only; the net8.0
-         build uses the SourceLink 10 line, whose dependencies support net8.0. -->
-    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.403" Condition="'$(TargetFramework)' == 'net8.0'" PrivateAssets="all" />
-    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.101" Condition="'$(TargetFramework)' == 'net10.0'" PrivateAssets="all" />
+    <!-- .NET 8 is past end of support (2026-11-10), so the SDK targets .NET 10 only.
+         SourceLink 11 pulls System.IO.Hashing 11, which supports net10.0+ only; keeping
+         a single modern target avoids the net8.0 fallback warning rather than suppressing it. -->
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.101" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>

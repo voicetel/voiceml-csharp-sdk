@@ -15,14 +15,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        framework: [net8.0, net10.0]
+        framework: [net10.0]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: |
-            8.0.x
-            10.0.x
+          dotnet-version: '10.0.x'
       - run: dotnet test -c Release -f ${{ matrix.framework }}
       - run: dotnet build examples/Quickstart/Quickstart.csproj -c Release -f ${{ matrix.framework }}
 
@@ -54,7 +52,6 @@ jobs:
           with zipfile.ZipFile(glob.glob('packages/*.nupkg')[0]) as package:
               names = package.namelist()
               assert 'LICENSE' in names
-              assert 'lib/net8.0/VoiceML.dll' in names
               assert 'lib/net10.0/VoiceML.dll' in names
               assert not any('fixture' in n.lower() or 'openapi' in n.lower() for n in names)
           PY

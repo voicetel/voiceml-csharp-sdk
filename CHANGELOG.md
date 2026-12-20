@@ -2,6 +2,18 @@
 
 All notable changes are recorded here in Keep a Changelog format.
 
+## [0.9.9] - 2026-12-20
+
+Targets API spec 0.9.9 (canonical fixture SHA-256 `436308bed369364bf8deba787242193a29ca9fb3d9ad7893f2cc342f031d0194`, 346 operations). The only SDK-visible change from 0.9.8 is a new `Trim` request field on the REST recording-create surface.
+
+### Added
+
+- `StartRecordingRequest.Trim`: `trim-silence` trims leading and trailing silence from the finished recording (the REST default is `do-not-trim`, unlike the `<Record>` verb); any other value trims nothing.
+
+### Changed
+
+- **Dropped the `net8.0` target.** .NET 8 is past end of support (2026-11-10), and SourceLink 11 / System.IO.Hashing 11 support only .NET 10 and later. The SDK now targets .NET 10 only; this removes the System.IO.Hashing net8.0 build warning by upgrading the target framework rather than suppressing it.
+
 ## [0.9.8] - 2026-12-20
 
 Targets API spec 0.9.8 (canonical fixture SHA-256 `fb28d1cd363954d85cfb46583a750806ecd475acfcad58f484e4f41aba2e9e1f`, 346 operations). Versions 0.9.6 and 0.9.7 were never published; their changes are included here.
