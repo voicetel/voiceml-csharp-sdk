@@ -372,20 +372,18 @@ public sealed class CallsResource : ResourceBase
             ct: ct);
 
     // -------------------------------------------------------------------
-    // /Calls/{sid}/UserDefinedMessages — server returns 501 (compat stub)
+    // /Calls/{sid}/UserDefinedMessages
     // -------------------------------------------------------------------
 
-    /// <summary><c>POST /Calls/{sid}/UserDefinedMessages</c> — always throws
-    /// <see cref="NotImplementedAPIException"/>. The endpoint is mounted server-side as a 501
-    /// stub; the SDK forwards the call so callers get a clean exception rather than
-    /// discovering at runtime that the endpoint doesn't exist.</summary>
-    public Task SendUserDefinedMessageAsync(
+    /// <summary>Send a user-defined message on a live Voice SDK call and return its KX resource.</summary>
+    public async Task<UserDefinedMessage> SendUserDefinedMessageAsync(
         string callSid, IEnumerable<KeyValuePair<string, string?>>? payload = null, CancellationToken ct = default)
     {
-        return Transport.SendNoContentAsync(
+        var result = await Transport.SendAsync<UserDefinedMessage>(
             HttpMethod.Post,
             Path("Calls", callSid, "UserDefinedMessages"),
             formBody: payload,
-            ct: ct);
+            ct: ct).ConfigureAwait(false);
+        return result ?? throw new ApiException("empty body on POST /Calls/{sid}/UserDefinedMessages", 201);
     }
 }

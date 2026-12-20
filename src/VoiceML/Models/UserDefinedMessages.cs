@@ -3,6 +3,22 @@ using System.Text.Json.Serialization;
 
 namespace VoiceML.Models;
 
+/// <summary>A user-defined message accepted for delivery to a Voice SDK client during a call.</summary>
+public sealed record UserDefinedMessage
+{
+    /// <summary>Message SID (<c>KX</c> + 32 hex).</summary>
+    [JsonPropertyName("sid")] public string? Sid { get; init; }
+
+    /// <summary>Owning account SID.</summary>
+    [JsonPropertyName("account_sid")] public string? AccountSid { get; init; }
+
+    /// <summary>Call to which the message was sent.</summary>
+    [JsonPropertyName("call_sid")] public string? CallSid { get; init; }
+
+    /// <summary>Creation timestamp.</summary>
+    [JsonPropertyName("date_created")] public string? DateCreated { get; init; }
+}
+
 /// <summary>A subscription to user-defined messages sent from a Voice SDK client during a call.</summary>
 public sealed record UserDefinedMessageSubscription
 {

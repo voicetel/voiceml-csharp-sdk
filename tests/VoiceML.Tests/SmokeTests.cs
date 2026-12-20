@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -722,6 +723,9 @@ public class SmokeTests
     public void Version_Is097()
     {
         Assert.Equal("0.9.7", VoiceML.VoiceMLVersion.Version);
+        var assembly = typeof(VoiceMLClient).Assembly;
+        Assert.Equal(new Version(0, 9, 7, 0), assembly.GetName().Version);
+        Assert.Equal("0.9.7.0", assembly.GetCustomAttribute<AssemblyFileVersionAttribute>()?.Version);
     }
 
     [Fact]

@@ -8,9 +8,9 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
 
     <PackageId>VoiceML</PackageId>
-    <Version>0.9.5</Version>
-    <AssemblyVersion>0.9.5.0</AssemblyVersion>
-    <FileVersion>0.9.5.0</FileVersion>
+    <Version>0.9.7</Version>
+    <AssemblyVersion>0.9.7.0</AssemblyVersion>
+    <FileVersion>0.9.7.0</FileVersion>
     <Authors>VoiceTel</Authors>
     <Company>VoiceTel</Company>
     <Product>VoiceML</Product>
@@ -31,7 +31,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.101" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.403" Condition="'$(TargetFramework)' == 'net8.0'" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.101" Condition="'$(TargetFramework)' == 'net10.0'" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>

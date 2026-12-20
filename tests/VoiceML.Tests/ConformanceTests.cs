@@ -1,17 +1,17 @@
 // Twilio response-shape conformance tests (#330 Phase C). Mirrors the
 // Go (voiceml-go-sdk@d6ac75c), Python (voiceml-python-sdk), TypeScript
 // (voiceml-node-sdk@a11b0a1), and Java (voiceml-java-sdk@9178659)
-// harnesses: load 229 canonical Twilio response examples from
-// callBroadcast's cmd/twilio-conformance-fixtures, deserialise each
-// into the matching SDK model via System.Text.Json, assert key fields.
-// SKIPPED unless VOICEML_CONFORMANCE_FIXTURES env points at the corpus.
+// harnesses: load all 229 canonical Twilio response examples from the
+// committed offline corpus, deserialise each into the matching SDK model
+// via System.Text.Json, and assert key fields. VOICEML_CONFORMANCE_FIXTURES
+// can select another byte-identical corpus for verification.
 //
 // System.Text.Json rejects incompatible wire types. Status fields use open
 // strings and accept future values; required-field checks follow decoding.
+// A missing or partial corpus fails discovery; no fixture is skipped.
 //
 // Run:
-//   VOICEML_CONFORMANCE_FIXTURES=/path/to/callBroadcast/cmd/twilio-conformance-fixtures/fixtures \
-//     dotnet test --filter "FullyQualifiedName~ConformanceTests"
+//   dotnet test --filter "FullyQualifiedName~ConformanceTests"
 
 using System;
 using System.Collections.Generic;
@@ -35,23 +35,6 @@ public class ConformanceTests
     {
         PropertyNameCaseInsensitive = false,
         ReadCommentHandling = JsonCommentHandling.Skip,
-    };
-
-    // Operation IDs with no SDK model — same skip set as the other SDKs.
-    // Messages / Notifications / Events / UserDefinedMessage decode to raw
-    // containers in Go / nothing in the other SDKs; we just skip here.
-    private static readonly HashSet<string> SkipOps = new()
-    {
-        "ListCallEvent",
-        "ListCallNotification",
-        "FetchCallNotification",
-        "ListNotification",
-        "FetchNotification",
-        "CreateUserDefinedMessage",
-        "CreateMessage",
-        "FetchMessage",
-        "ListMessage",
-        "UpdateMessage",
     };
 
     public sealed record ConformanceEntry(
@@ -102,28 +85,25 @@ public class ConformanceTests
             new() { { "Content-Type", "application/json;charset=utf-8" } }),
     };
 
-    // Keep discovery data non-empty when the private corpus is absent.
-    // CorpusTheoryAttribute reports an explicit skip in that case; the
-    // sentinel is never treated as a passing fixture.
-    private const string FixturesUnsetSentinel = "__fixtures_unset__";
-
     public static IEnumerable<object[]> LoadEntries()
     {
         var root = Environment.GetEnvironmentVariable(FixturesEnv);
         if (string.IsNullOrEmpty(root))
         {
-            yield return new object[] { FixturesUnsetSentinel, "", "", null! };
-            yield break;
+            root = Path.Combine(AppContext.BaseDirectory, "Fixtures", "Twilio");
         }
         var indexPath = Path.Combine(root, "index.json");
         if (!File.Exists(indexPath))
         {
-            yield return new object[] { FixturesUnsetSentinel, "", "", null! };
-            yield break;
+            throw new InvalidOperationException($"Conformance corpus is missing: {indexPath}");
         }
         var json = File.ReadAllText(indexPath);
         var entries = JsonSerializer.Deserialize<List<ConformanceEntry>>(json, JsonOpts)
-                      ?? new List<ConformanceEntry>();
+                      ?? throw new InvalidOperationException($"Conformance corpus is null: {indexPath}");
+        if (entries.Count != 229)
+        {
+            throw new InvalidOperationException($"conformance fixture count = {entries.Count}, want 229");
+        }
         var errorCount = entries.Count(e => int.Parse(e.Status) >= 400);
         if (errorCount != ErrorFixtures.Count)
         {
@@ -170,27 +150,128 @@ public class ConformanceTests
         Assert.Equal("Mon, 13 Jun 2016 22:50:08 +0000", value.DateUpdated);
     }
 
-    [CorpusTheory]
+    private static void AssertMessage(Message value)
+    {
+        Assert.False(string.IsNullOrEmpty(value.Sid), "Message.sid");
+        Assert.False(string.IsNullOrEmpty(value.AccountSid), "Message.account_sid");
+        Assert.False(string.IsNullOrEmpty(value.Uri), "Message.uri");
+        Assert.False(string.IsNullOrEmpty(value.Status), "Message.status");
+        Assert.False(string.IsNullOrEmpty(value.Direction), "Message.direction");
+        Assert.NotNull(value.NumSegments);
+        Assert.NotNull(value.NumMedia);
+    }
+
+    private static void AssertNotification(Notification value)
+    {
+        Assert.False(string.IsNullOrEmpty(value.Sid), "Notification.sid");
+        Assert.False(string.IsNullOrEmpty(value.AccountSid), "Notification.account_sid");
+        Assert.False(string.IsNullOrEmpty(value.Uri), "Notification.uri");
+        Assert.False(string.IsNullOrEmpty(value.ErrorCode), "Notification.error_code");
+        Assert.False(string.IsNullOrEmpty(value.MessageDate), "Notification.message_date");
+    }
+
+    [Theory]
     [MemberData(nameof(LoadEntries))]
     public void TwilioFixtureConforms(string opId, string exampleName, string fixturePath,
-        ConformanceEntry? entry)
+        ConformanceEntry entry)
     {
-        if (opId == FixturesUnsetSentinel || entry is null)
-        {
-            throw new InvalidOperationException("Private fixture corpus is not mounted.");
-        }
         if (int.Parse(entry.Status) >= 400)
         {
             AssertError(entry, fixturePath);
             return;
         }
-        if (SkipOps.Contains(opId))
-        {
-            return;
-        }
         var body = File.ReadAllText(fixturePath);
         switch (opId)
         {
+            case "CreateUserDefinedMessage":
+                {
+                    var v = JsonSerializer.Deserialize<UserDefinedMessage>(body, JsonOpts)!;
+                    Assert.Equal("KXaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", v.Sid);
+                    Assert.Equal("ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", v.AccountSid);
+                    Assert.Equal("CAaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", v.CallSid);
+                    Assert.Equal("Wed, 18 Dec 2019 20:02:01 +0000", v.DateCreated);
+                    break;
+                }
+            case "CreateMessage":
+            case "FetchMessage":
+            case "UpdateMessage":
+                {
+                    var v = JsonSerializer.Deserialize<Message>(body, JsonOpts)!;
+                    AssertMessage(v);
+                    Assert.NotNull(v.Body);
+                    break;
+                }
+            case "ListMessage":
+                {
+                    var v = JsonSerializer.Deserialize<MessageList>(body, JsonOpts)!;
+                    Assert.False(string.IsNullOrEmpty(v.Uri), "MessageList.uri");
+                    if (exampleName == "readFullPage1")
+                    {
+                        Assert.Equal(2, v.Messages.Count);
+                        foreach (var message in v.Messages) AssertMessage(message);
+                        Assert.NotNull(v.NextPageUri);
+                    }
+                    else if (exampleName.StartsWith("readEmpty", StringComparison.Ordinal))
+                    {
+                        Assert.Empty(v.Messages);
+                        Assert.Null(v.NextPageUri);
+                    }
+                    else
+                    {
+                        throw new InvalidOperationException($"unknown ListMessage example: {exampleName}");
+                    }
+                    break;
+                }
+            case "FetchCallNotification":
+            case "FetchNotification":
+                {
+                    var v = JsonSerializer.Deserialize<Notification>(body, JsonOpts)!;
+                    AssertNotification(v);
+                    break;
+                }
+            case "ListCallNotification":
+            case "ListNotification":
+                {
+                    var v = JsonSerializer.Deserialize<NotificationsList>(body, JsonOpts)!;
+                    Assert.False(string.IsNullOrEmpty(v.Uri), "NotificationsList.uri");
+                    if (exampleName == "readFull")
+                    {
+                        AssertNotification(Assert.Single(v.Notifications));
+                    }
+                    else if (exampleName == "readEmpty")
+                    {
+                        Assert.Empty(v.Notifications);
+                    }
+                    else
+                    {
+                        throw new InvalidOperationException($"unknown notification list example: {exampleName}");
+                    }
+                    break;
+                }
+            case "ListCallEvent":
+                {
+                    var v = JsonSerializer.Deserialize<EventsList>(body, JsonOpts)!;
+                    Assert.False(string.IsNullOrEmpty(v.Uri), "EventsList.uri");
+                    if (exampleName == "readFull")
+                    {
+                        var item = Assert.Single(v.Events);
+                        Assert.NotNull(item.Request);
+                        Assert.NotNull(item.Response);
+                        Assert.Equal("POST", item.Request.Value.GetProperty("method").GetString());
+                        Assert.Equal("https://api.twilio.com/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Calls/CAaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.json", item.Request.Value.GetProperty("url").GetString());
+                        Assert.Equal(201, item.Response.Value.GetProperty("response_code").GetInt32());
+                        Assert.Equal(50, item.Response.Value.GetProperty("request_duration").GetInt32());
+                    }
+                    else if (exampleName == "readEmpty")
+                    {
+                        Assert.Empty(v.Events);
+                    }
+                    else
+                    {
+                        throw new InvalidOperationException($"unknown ListCallEvent example: {exampleName}");
+                    }
+                    break;
+                }
             case "CreateUserDefinedMessageSubscription":
                 {
                     var v = JsonSerializer.Deserialize<UserDefinedMessageSubscription>(body, JsonOpts)!;
@@ -667,17 +748,7 @@ public class ConformanceTests
             default:
                 throw new InvalidOperationException(
                     $"conformance harness: no mapping for operation_id={opId} (fixture={fixturePath}). " +
-                    "Add a case or extend SkipOps.");
+                    "Add an explicit assertion for this fixture.");
         }
-    }
-}
-
-public sealed class CorpusTheoryAttribute : TheoryAttribute
-{
-    public CorpusTheoryAttribute()
-    {
-        var root = Environment.GetEnvironmentVariable("VOICEML_CONFORMANCE_FIXTURES");
-        if (string.IsNullOrEmpty(root) || !File.Exists(Path.Combine(root, "index.json")))
-            Skip = "Private fixture corpus unavailable; set VOICEML_CONFORMANCE_FIXTURES. Public spec contract tests always run.";
     }
 }
