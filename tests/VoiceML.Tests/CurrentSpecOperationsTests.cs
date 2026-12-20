@@ -40,11 +40,11 @@ public sealed class CurrentSpecOperationsTests
             return Task.FromResult(responses.Dequeue());
         }));
 
-        var listed = await client.Keys.ListAsync(new ListKeysParams { Page = 2, PageSize = 1, PageToken = "PT+/" });
-        var created = await client.Keys.CreateAsync(new CreateKeyRequest { FriendlyName = "signing" });
-        var fetched = await client.Keys.GetAsync("SK2");
-        var updated = await client.Keys.UpdateAsync("SK2", new UpdateKeyRequest { FriendlyName = "renamed" });
-        await client.Keys.DeleteAsync("SK2");
+        var listed = await client.Keys.ListAsync(new ListKeysParams { Page = 2, PageSize = 1, PageToken = "PT+/" }, TestContext.Current.CancellationToken);
+        var created = await client.Keys.CreateAsync(new CreateKeyRequest { FriendlyName = "signing" }, TestContext.Current.CancellationToken);
+        var fetched = await client.Keys.GetAsync("SK2", TestContext.Current.CancellationToken);
+        var updated = await client.Keys.UpdateAsync("SK2", new UpdateKeyRequest { FriendlyName = "renamed" }, TestContext.Current.CancellationToken);
+        await client.Keys.DeleteAsync("SK2", TestContext.Current.CancellationToken);
 
         Assert.Equal("SK1", listed.Keys.Single().Sid);
         Assert.Equal("only-once", created.Secret);
@@ -82,15 +82,14 @@ public sealed class CurrentSpecOperationsTests
         {
             Content = "{\"answer\":42}",
             IdempotencyKey = "idem-message",
-        });
-        var subscription = await client.Calls.CreateUserDefinedMessageSubscriptionAsync("CA1",
-            new CreateUserDefinedMessageSubscriptionRequest
-            {
-                Callback = "https://example.com/messages",
-                Method = "POST",
-                IdempotencyKey = "idem-subscription",
-            });
-        await client.Calls.DeleteUserDefinedMessageSubscriptionAsync("CA1", "ZY1");
+        }, TestContext.Current.CancellationToken);
+        var subscription = await client.Calls.CreateUserDefinedMessageSubscriptionAsync("CA1", new CreateUserDefinedMessageSubscriptionRequest
+        {
+            Callback = "https://example.com/messages",
+            Method = "POST",
+            IdempotencyKey = "idem-subscription",
+        }, TestContext.Current.CancellationToken);
+        await client.Calls.DeleteUserDefinedMessageSubscriptionAsync("CA1", "ZY1", TestContext.Current.CancellationToken);
 
         Assert.Equal("KX1", message.Sid);
         Assert.Equal("CA1", message.CallSid);
@@ -123,13 +122,13 @@ public sealed class CurrentSpecOperationsTests
             return Task.FromResult(responses.Dequeue());
         }));
 
-        var initial = await client.Sip.Domains.GetRecordingAsync("SD1");
+        var initial = await client.Sip.Domains.GetRecordingAsync("SD1", TestContext.Current.CancellationToken);
         var updated = await client.Sip.Domains.UpdateRecordingAsync("SD1", new UpdateSipDomainRecordingRequest
         {
             Mode = "record-from-answer-dual",
             Trim = "trim-silence",
-        });
-        var unchanged = await client.Sip.Domains.UpdateRecordingAsync("SD1", new UpdateSipDomainRecordingRequest());
+        }, TestContext.Current.CancellationToken);
+        var unchanged = await client.Sip.Domains.UpdateRecordingAsync("SD1", new UpdateSipDomainRecordingRequest(), TestContext.Current.CancellationToken);
 
         Assert.Equal("do-not-record", initial.Mode);
         Assert.Equal("record-from-answer-dual", updated.Mode);
@@ -160,29 +159,26 @@ public sealed class CurrentSpecOperationsTests
             return Task.FromResult(responses.Dequeue());
         }));
 
-        var countries = await client.VoiceV1.DialingPermissions.Countries.ListAsync(
-            new ListVoiceV1DialingPermissionsCountriesParams
-            {
-                IsoCode = "us",
-                Continent = "North America",
-                CountryCode = "+1",
-                LowRiskNumbersEnabled = "true",
-                HighRiskSpecialNumbersEnabled = "false",
-                HighRiskTollfraudNumbersEnabled = "false",
-                PageSize = 25,
-                Page = 1,
-                PageToken = "PT1",
-            });
-        var country = await client.VoiceV1.DialingPermissions.Countries.GetAsync("us");
-        var prefixes = await client.VoiceV1.DialingPermissions.Countries.HighRiskSpecialPrefixes("us").ListAsync(
-            new ListVoiceV1DialingPermissionsHrsPrefixesParams
-            {
-                PageSize = 10,
-                Page = 2,
-                PageToken = "PT2",
-            });
-        var bulk = await client.VoiceV1.DialingPermissions.BulkCountryUpdates.CreateAsync(
-            new CreateVoiceV1DialingPermissionsCountryBulkUpdateRequest { UpdateRequest = update });
+        var countries = await client.VoiceV1.DialingPermissions.Countries.ListAsync(new ListVoiceV1DialingPermissionsCountriesParams
+        {
+            IsoCode = "us",
+            Continent = "North America",
+            CountryCode = "+1",
+            LowRiskNumbersEnabled = "true",
+            HighRiskSpecialNumbersEnabled = "false",
+            HighRiskTollfraudNumbersEnabled = "false",
+            PageSize = 25,
+            Page = 1,
+            PageToken = "PT1",
+        }, TestContext.Current.CancellationToken);
+        var country = await client.VoiceV1.DialingPermissions.Countries.GetAsync("us", TestContext.Current.CancellationToken);
+        var prefixes = await client.VoiceV1.DialingPermissions.Countries.HighRiskSpecialPrefixes("us").ListAsync(new ListVoiceV1DialingPermissionsHrsPrefixesParams
+        {
+            PageSize = 10,
+            Page = 2,
+            PageToken = "PT2",
+        }, TestContext.Current.CancellationToken);
+        var bulk = await client.VoiceV1.DialingPermissions.BulkCountryUpdates.CreateAsync(new CreateVoiceV1DialingPermissionsCountryBulkUpdateRequest { UpdateRequest = update }, TestContext.Current.CancellationToken);
 
         var listed = countries.Content.Single();
         Assert.Equal("US", listed.IsoCode);

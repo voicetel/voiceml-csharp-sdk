@@ -60,7 +60,7 @@ public class MessagesAndPaymentsTests
             Body = "hello-world",
             From = "+14155550100",
             StatusCallback = "https://example.com/sms-status",
-        });
+        }, TestContext.Current.CancellationToken);
         Assert.Equal(MsgSid, msg.Sid);
         Assert.Equal(MessageStatus.Sent, msg.Status);
         Assert.Equal("1", msg.NumSegments);
@@ -94,7 +94,7 @@ public class MessagesAndPaymentsTests
                 """);
         });
         using var client = NewClient(handler);
-        var msg = await client.Messages.FetchAsync(MsgSid);
+        var msg = await client.Messages.FetchAsync(MsgSid, TestContext.Current.CancellationToken);
         Assert.Equal(MessageStatus.Failed, msg.Status);
         Assert.Equal(21609, msg.ErrorCode);
         Assert.Equal("SMS gateway not configured", msg.ErrorMessage);
@@ -128,7 +128,7 @@ public class MessagesAndPaymentsTests
             DateSentLt = "2026-06-15",
             DateSentGt = "2026-05-01",
             PageSize = 25,
-        });
+        }, TestContext.Current.CancellationToken);
         Assert.NotNull(list);
         Assert.Empty(list.Messages);
     }
@@ -164,7 +164,7 @@ public class MessagesAndPaymentsTests
                 """);
         });
         using var client = NewClient(handler);
-        var msg = await client.Messages.UpdateAsync(MsgSid, new UpdateMessageRequest { Body = "" });
+        var msg = await client.Messages.UpdateAsync(MsgSid, new UpdateMessageRequest { Body = "" }, TestContext.Current.CancellationToken);
         Assert.Equal("", msg.Body);
     }
 
@@ -182,7 +182,7 @@ public class MessagesAndPaymentsTests
             return new HttpResponseMessage(HttpStatusCode.NoContent);
         });
         using var client = NewClient(handler);
-        await client.Messages.DeleteAsync(MsgSid); // must not throw
+        await client.Messages.DeleteAsync(MsgSid, TestContext.Current.CancellationToken); // must not throw
     }
 
     // -----------------------------------------------------------------------
@@ -240,7 +240,7 @@ public class MessagesAndPaymentsTests
             TokenType = VoiceML.Models.PaymentTokenType.OneTime,
             ValidCardTypes = "visa mastercard amex",
             Confirmation = true,
-        });
+        }, TestContext.Current.CancellationToken);
         Assert.Equal(PaymentSid, pay.Sid);
         Assert.Equal(CallSid, pay.CallSid);
     }
@@ -276,7 +276,7 @@ public class MessagesAndPaymentsTests
             IdempotencyKey = "idem-update-complete",
             StatusCallback = "https://example.com/pay-status",
             Status = PaymentSessionStatus.Complete,
-        });
+        }, TestContext.Current.CancellationToken);
         Assert.Equal(PaymentSid, pay.Sid);
     }
 
@@ -304,7 +304,7 @@ public class MessagesAndPaymentsTests
             IdempotencyKey = "idem-update-capture",
             StatusCallback = "https://example.com/pay-status",
             Capture = PaymentCapture.SecurityCode,
-        });
+        }, TestContext.Current.CancellationToken);
         Assert.Equal(PaymentSid, pay.Sid);
     }
 
@@ -337,7 +337,7 @@ public class MessagesAndPaymentsTests
         });
         using var client = NewClient(handler);
         var collected = new List<Message>();
-        await foreach (var m in client.Messages.IterateAsync(new ListMessagesParams { PageSize = 2 }))
+        await foreach (var m in client.Messages.IterateAsync(new ListMessagesParams { PageSize = 2 }, TestContext.Current.CancellationToken))
         {
             collected.Add(m);
         }

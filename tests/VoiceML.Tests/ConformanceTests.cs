@@ -17,6 +17,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -737,7 +738,10 @@ public class ConformanceTests
 
 public sealed class CorpusTheoryAttribute : TheoryAttribute
 {
-    public CorpusTheoryAttribute()
+    public CorpusTheoryAttribute(
+        [CallerFilePath] string? sourceFilePath = null,
+        [CallerLineNumber] int sourceLineNumber = -1)
+        : base(sourceFilePath, sourceLineNumber)
     {
         var root = Environment.GetEnvironmentVariable("VOICEML_CONFORMANCE_FIXTURES");
         if (string.IsNullOrEmpty(root) || !File.Exists(Path.Combine(root, "index.json")))

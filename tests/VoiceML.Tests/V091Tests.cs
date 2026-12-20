@@ -80,8 +80,7 @@ public class V091Tests
                 "\"meta\":{\"page\":0,\"page_size\":25,\"key\":\"assistants\"}}");
         });
         using var client = NewClient(handler);
-        var list = await client.AssistantsV1.Assistants.ListAsync(
-            new ListAssistantsV1PageParams { PageSize = 25, PageToken = "tok" });
+        var list = await client.AssistantsV1.Assistants.ListAsync(new ListAssistantsV1PageParams { PageSize = 25, PageToken = "tok" }, TestContext.Current.CancellationToken);
         Assert.Single(list.Assistants);
         Assert.Equal(AssistantId, list.Assistants[0].Id);
         Assert.Equal("assistants", list.Meta!.Key);
@@ -119,7 +118,7 @@ public class V091Tests
                 PerceptionEngineEnabled = true,
                 PersonalizationEngineEnabled = false,
             },
-        });
+        }, TestContext.Current.CancellationToken);
         Assert.Equal(AssistantId, a.Id);
         Assert.Equal("alice", a.Name);
     }
@@ -140,7 +139,7 @@ public class V091Tests
                 "\"knowledge\":[" + KnowledgeJson(KnowledgeId) + "]}");
         });
         using var client = NewClient(handler);
-        var a = await client.AssistantsV1.Assistants.GetAsync(AssistantId);
+        var a = await client.AssistantsV1.Assistants.GetAsync(AssistantId, TestContext.Current.CancellationToken);
         Assert.Equal(AssistantId, a.Id);
         Assert.Single(a.Tools);
         Assert.Equal(ToolId, a.Tools[0].Id);
@@ -164,8 +163,7 @@ public class V091Tests
             return Reply(HttpStatusCode.OK, AssistantJson(AssistantId));
         });
         using var client = NewClient(handler);
-        var a = await client.AssistantsV1.Assistants.UpdateAsync(AssistantId,
-            new UpdateAssistantRequest { PersonalityPrompt = "Be very terse." });
+        var a = await client.AssistantsV1.Assistants.UpdateAsync(AssistantId, new UpdateAssistantRequest { PersonalityPrompt = "Be very terse." }, TestContext.Current.CancellationToken);
         Assert.Equal(AssistantId, a.Id);
     }
 
@@ -180,7 +178,7 @@ public class V091Tests
             return Reply(HttpStatusCode.NoContent, "");
         });
         using var client = NewClient(handler);
-        await client.AssistantsV1.Assistants.DeleteAsync(AssistantId);
+        await client.AssistantsV1.Assistants.DeleteAsync(AssistantId, TestContext.Current.CancellationToken);
     }
 
     // ---- Tool family (5 CRUD) ----------------------------------------------
@@ -200,8 +198,7 @@ public class V091Tests
                 "\"meta\":{\"page\":0,\"page_size\":10,\"key\":\"tools\"}}");
         });
         using var client = NewClient(handler);
-        var list = await client.AssistantsV1.Tools.ListAsync(
-            new ListAssistantsV1ToolsParams { AssistantId = AssistantId, PageSize = 10 });
+        var list = await client.AssistantsV1.Tools.ListAsync(new ListAssistantsV1ToolsParams { AssistantId = AssistantId, PageSize = 10 }, TestContext.Current.CancellationToken);
         Assert.Single(list.Tools);
     }
 
@@ -225,7 +222,7 @@ public class V091Tests
             Name = "lookup",
             Type = "webhook",
             Enabled = true,
-        });
+        }, TestContext.Current.CancellationToken);
         Assert.Equal(ToolId, t.Id);
     }
 
@@ -244,7 +241,7 @@ public class V091Tests
                 "\"date_created\":\"2026-06-27T00:00:00Z\",\"date_updated\":\"2026-06-27T00:00:00Z\"}]}");
         });
         using var client = NewClient(handler);
-        var t = await client.AssistantsV1.Tools.GetAsync(ToolId);
+        var t = await client.AssistantsV1.Tools.GetAsync(ToolId, TestContext.Current.CancellationToken);
         Assert.Equal(ToolId, t.Id);
         Assert.Single(t.Policies);
         Assert.Equal("aia_plcy_xx", t.Policies[0].Id);
@@ -263,8 +260,7 @@ public class V091Tests
             return Reply(HttpStatusCode.OK, ToolJson(ToolId));
         });
         using var client = NewClient(handler);
-        await client.AssistantsV1.Tools.UpdateAsync(ToolId,
-            new UpdateAssistantToolRequest { Enabled = false });
+        await client.AssistantsV1.Tools.UpdateAsync(ToolId, new UpdateAssistantToolRequest { Enabled = false }, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -277,7 +273,7 @@ public class V091Tests
             return Reply(HttpStatusCode.NoContent, "");
         });
         using var client = NewClient(handler);
-        await client.AssistantsV1.Tools.DeleteAsync(ToolId);
+        await client.AssistantsV1.Tools.DeleteAsync(ToolId, TestContext.Current.CancellationToken);
     }
 
     // ---- Per-Assistant Tools (list + attach + detach) -----------------------
@@ -296,7 +292,7 @@ public class V091Tests
                 "\"meta\":{\"page\":0,\"page_size\":50,\"key\":\"tools\"}}");
         });
         using var client = NewClient(handler);
-        var list = await client.AssistantsV1.Assistants.Tools(AssistantId).ListAsync();
+        var list = await client.AssistantsV1.Assistants.Tools(AssistantId).ListAsync(ct: TestContext.Current.CancellationToken);
         Assert.Empty(list.Tools);
     }
 
@@ -316,8 +312,8 @@ public class V091Tests
         });
         using var client = NewClient(handler);
         var tools = client.AssistantsV1.Assistants.Tools(AssistantId);
-        await tools.AttachAsync(ToolId);
-        await tools.DetachAsync(ToolId);
+        await tools.AttachAsync(ToolId, TestContext.Current.CancellationToken);
+        await tools.DetachAsync(ToolId, TestContext.Current.CancellationToken);
         Assert.Equal(2, call);
     }
 
@@ -337,8 +333,7 @@ public class V091Tests
                 "\"meta\":{\"page\":0,\"page_size\":50,\"key\":\"knowledge\"}}");
         });
         using var client = NewClient(handler);
-        var list = await client.AssistantsV1.Knowledge.ListAsync(
-            new ListAssistantsV1KnowledgeParams { AssistantId = AssistantId });
+        var list = await client.AssistantsV1.Knowledge.ListAsync(new ListAssistantsV1KnowledgeParams { AssistantId = AssistantId }, TestContext.Current.CancellationToken);
         Assert.Single(list.Knowledge);
         Assert.Equal(KnowledgeId, list.Knowledge[0].Id);
     }
@@ -364,7 +359,7 @@ public class V091Tests
             Name = "docs",
             Type = "web",
             EmbeddingModel = "text-embedding-3-small",
-        });
+        }, TestContext.Current.CancellationToken);
         Assert.Equal(KnowledgeId, k.Id);
     }
 
@@ -384,11 +379,10 @@ public class V091Tests
             };
         });
         using var client = NewClient(handler);
-        var k1 = await client.AssistantsV1.Knowledge.GetAsync(KnowledgeId);
+        var k1 = await client.AssistantsV1.Knowledge.GetAsync(KnowledgeId, TestContext.Current.CancellationToken);
         Assert.Equal(KnowledgeId, k1.Id);
-        await client.AssistantsV1.Knowledge.UpdateAsync(KnowledgeId,
-            new UpdateAssistantKnowledgeRequest { Description = "updated" });
-        await client.AssistantsV1.Knowledge.DeleteAsync(KnowledgeId);
+        await client.AssistantsV1.Knowledge.UpdateAsync(KnowledgeId, new UpdateAssistantKnowledgeRequest { Description = "updated" }, TestContext.Current.CancellationToken);
+        await client.AssistantsV1.Knowledge.DeleteAsync(KnowledgeId, TestContext.Current.CancellationToken);
         Assert.Equal(3, call);
     }
 
@@ -406,7 +400,7 @@ public class V091Tests
                 "\"date_updated\":\"2026-06-27T00:00:00Z\"}");
         });
         using var client = NewClient(handler);
-        var s = await client.AssistantsV1.Knowledge.Status(KnowledgeId).FetchAsync();
+        var s = await client.AssistantsV1.Knowledge.Status(KnowledgeId).FetchAsync(TestContext.Current.CancellationToken);
         Assert.Equal("ready", s.Status);
         Assert.Equal("ingesting", s.LastStatus);
     }
@@ -425,7 +419,7 @@ public class V091Tests
                 "\"meta\":{\"page\":0,\"page_size\":50,\"key\":\"chunks\"}}");
         });
         using var client = NewClient(handler);
-        var list = await client.AssistantsV1.Knowledge.Chunks(KnowledgeId).ListAsync();
+        var list = await client.AssistantsV1.Knowledge.Chunks(KnowledgeId).ListAsync(ct: TestContext.Current.CancellationToken);
         Assert.Single(list.Chunks);
         Assert.Equal("chunk1", list.Chunks[0].Content);
     }
@@ -456,9 +450,9 @@ public class V091Tests
         });
         using var client = NewClient(handler);
         var k = client.AssistantsV1.Assistants.Knowledge(AssistantId);
-        await k.ListAsync();
-        await k.AttachAsync(KnowledgeId);
-        await k.DetachAsync(KnowledgeId);
+        await k.ListAsync(ct: TestContext.Current.CancellationToken);
+        await k.AttachAsync(KnowledgeId, TestContext.Current.CancellationToken);
+        await k.DetachAsync(KnowledgeId, TestContext.Current.CancellationToken);
         Assert.Equal(3, call);
     }
 
@@ -476,7 +470,7 @@ public class V091Tests
                 "\"meta\":{\"page\":0,\"page_size\":50,\"key\":\"sessions\"}}");
         });
         using var client = NewClient(handler);
-        var list = await client.AssistantsV1.Sessions.ListAsync();
+        var list = await client.AssistantsV1.Sessions.ListAsync(ct: TestContext.Current.CancellationToken);
         Assert.Single(list.Sessions);
         Assert.Equal(SessionId, list.Sessions[0].Id);
     }
@@ -491,7 +485,7 @@ public class V091Tests
             return Reply(HttpStatusCode.OK, SessionJson(SessionId));
         });
         using var client = NewClient(handler);
-        var s = await client.AssistantsV1.Sessions.GetAsync(SessionId);
+        var s = await client.AssistantsV1.Sessions.GetAsync(SessionId, TestContext.Current.CancellationToken);
         Assert.Equal(SessionId, s.Id);
         Assert.Equal(AssistantId, s.AssistantId);
     }
@@ -509,7 +503,7 @@ public class V091Tests
                 "\"meta\":{\"page\":0,\"page_size\":50,\"key\":\"messages\"}}");
         });
         using var client = NewClient(handler);
-        var list = await client.AssistantsV1.Sessions.Messages(SessionId).ListAsync();
+        var list = await client.AssistantsV1.Sessions.Messages(SessionId).ListAsync(ct: TestContext.Current.CancellationToken);
         Assert.Single(list.Messages);
         Assert.Equal(MessageId, list.Messages[0].Id);
         Assert.Equal(SessionId, list.Messages[0].SessionId);
@@ -538,14 +532,13 @@ public class V091Tests
                 "\"account_sid\":\"" + AccSid + "\",\"body\":\"hi there\"}");
         });
         using var client = NewClient(handler);
-        var r = await client.AssistantsV1.Assistants.Messages(AssistantId).SendAsync(
-            new SendAssistantMessageRequest
-            {
-                Identity = "alice",
-                Body = "hello",
-                SessionId = SessionId,
-                Mode = "sync",
-            });
+        var r = await client.AssistantsV1.Assistants.Messages(AssistantId).SendAsync(new SendAssistantMessageRequest
+        {
+            Identity = "alice",
+            Body = "hello",
+            SessionId = SessionId,
+            Mode = "sync",
+        }, TestContext.Current.CancellationToken);
         Assert.Equal("ok", r.Status);
         Assert.Equal(SessionId, r.SessionId);
         Assert.Equal("hi there", r.Body);
@@ -567,7 +560,7 @@ public class V091Tests
                 "\"meta\":{\"page\":0,\"page_size\":50,\"key\":\"feedbacks\"}}");
         });
         using var client = NewClient(handler);
-        var list = await client.AssistantsV1.Assistants.Feedbacks(AssistantId).ListAsync();
+        var list = await client.AssistantsV1.Assistants.Feedbacks(AssistantId).ListAsync(ct: TestContext.Current.CancellationToken);
         Assert.Single(list.Feedbacks);
         Assert.Equal(FeedbackId, list.Feedbacks[0].Id);
     }
@@ -589,14 +582,13 @@ public class V091Tests
             return Reply(HttpStatusCode.Created, FeedbackJson(FeedbackId));
         });
         using var client = NewClient(handler);
-        var f = await client.AssistantsV1.Assistants.Feedbacks(AssistantId).CreateAsync(
-            new CreateAssistantFeedbackRequest
-            {
-                SessionId = SessionId,
-                MessageId = MessageId,
-                Score = 0.75f,
-                Text = "great",
-            });
+        var f = await client.AssistantsV1.Assistants.Feedbacks(AssistantId).CreateAsync(new CreateAssistantFeedbackRequest
+        {
+            SessionId = SessionId,
+            MessageId = MessageId,
+            Score = 0.75f,
+            Text = "great",
+        }, TestContext.Current.CancellationToken);
         Assert.Equal(FeedbackId, f.Id);
     }
 
@@ -620,12 +612,11 @@ public class V091Tests
                 "\"meta\":{\"page\":0,\"page_size\":50,\"key\":\"policies\"}}");
         });
         using var client = NewClient(handler);
-        var list = await client.AssistantsV1.Policies.ListAsync(
-            new ListAssistantsV1PoliciesParams
-            {
-                ToolId = ToolId,
-                KnowledgeId = KnowledgeId,
-            });
+        var list = await client.AssistantsV1.Policies.ListAsync(new ListAssistantsV1PoliciesParams
+        {
+            ToolId = ToolId,
+            KnowledgeId = KnowledgeId,
+        }, TestContext.Current.CancellationToken);
         Assert.Single(list.Policies);
         Assert.Equal("rate_limit", list.Policies[0].Type);
     }
