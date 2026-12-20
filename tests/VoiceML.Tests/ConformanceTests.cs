@@ -1,7 +1,7 @@
 // Twilio response-shape conformance tests (#330 Phase C). Mirrors the
 // Go (voiceml-go-sdk@d6ac75c), Python (voiceml-python-sdk), TypeScript
 // (voiceml-node-sdk@a11b0a1), and Java (voiceml-java-sdk@9178659)
-// harnesses: load 132 canonical Twilio response examples from
+// harnesses: load 229 canonical Twilio response examples from
 // callBroadcast's cmd/twilio-conformance-fixtures, deserialise each
 // into the matching SDK model via System.Text.Json, assert key fields.
 // SKIPPED unless VOICEML_CONFORMANCE_FIXTURES env points at the corpus.
@@ -655,6 +655,13 @@ public class ConformanceTests
                     var v = JsonSerializer.Deserialize<UsageRecordList>(body, JsonOpts)!;
                     Assert.NotNull(v.UsageRecords);
                     Assert.False(string.IsNullOrEmpty(v.Uri), "UsageRecordList.uri");
+                    if (entry.ExampleName == "readFull")
+                    {
+                        var expectedCategory = opId == "ListUsageRecord"
+                            ? "calleridlookups"
+                            : "sms-inbound-shortcode";
+                        Assert.Contains(v.UsageRecords, r => r.Category == expectedCategory);
+                    }
                     break;
                 }
             default:

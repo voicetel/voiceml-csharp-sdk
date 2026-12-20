@@ -699,10 +699,29 @@ public class SmokeTests
         await client.Calls.ListAsync(new ListCallsParams { PageToken = "cursor-abc123" });
     }
 
-    [Fact]
-    public void Version_Is096()
+    [Theory]
+    [InlineData("calleridlookups")]
+    [InlineData("sms-inbound-shortcode")]
+    [InlineData("future-usage-category")]
+    public async Task UsageCategory_IsOpenOnResponseAndQuery(string category)
     {
-        Assert.Equal("0.9.6", VoiceML.VoiceMLVersion.Version);
+        var handler = new MockHandler(req =>
+        {
+            var query = ParseForm(req.RequestUri!.Query.TrimStart('?'));
+            Assert.Equal(category, query["Category"]);
+            var json = System.Text.Json.JsonSerializer.Serialize(category);
+            return Reply(HttpStatusCode.OK,
+                $"{{\"usage_records\":[{{\"category\":{json}}}],\"uri\":\"/usage\"}}");
+        });
+        using var client = NewClient(handler);
+        var page = await client.UsageRecords.ListAsync(new ListUsageRecordsParams { Category = category });
+        Assert.Equal(category, Assert.Single(page.UsageRecords).Category);
+    }
+
+    [Fact]
+    public void Version_Is097()
+    {
+        Assert.Equal("0.9.7", VoiceML.VoiceMLVersion.Version);
     }
 
     [Fact]
