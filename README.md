@@ -2,9 +2,9 @@
 
 Official asynchronous .NET client for VoiceML, VoiceTel's Twilio-compatible voice and messaging API.
 
-- SDK version **0.9.8** (API spec 0.9.8). Targets **.NET 8 and .NET 10**; .NET 10 is recommended for new applications. .NET 8 support ends on 2026-11-10.
-- **Verified source snapshot:** at [`2abf789`](https://github.com/voicetel/voiceml-csharp-sdk/commit/2abf7893064cd76045e2bbd5e8b9792630f2d230), the committed public-spec contract tests exercise **346 of 346 operations** in the vendored OpenAPI 0.9.8 document through mocked HTTP, including host routing, authentication, request keys, required parameters, the `Idempotency-Key` header and nullable responses.
-- **Offline conformance:** **229/229 fixtures** pass on each of .NET 8 and .NET 10 (224 successful responses plus 5 error responses). The five error fixtures are not complete error coverage, and these offline results do not establish live runtime parity.
+- SDK version **0.9.9** (API spec 0.9.9). Targets **.NET 10**; .NET 8 support ended on 2026-11-10 and is no longer packaged.
+- **Verified source snapshot:** at [`2abf789`](https://github.com/voicetel/voiceml-csharp-sdk/commit/2abf7893064cd76045e2bbd5e8b9792630f2d230), the committed public-spec contract tests exercise **346 of 346 operations** in the vendored OpenAPI 0.9.9 document through mocked HTTP, including host routing, authentication, request keys, required parameters, the `Idempotency-Key` header and nullable responses.
+- **Offline conformance:** **229/229 fixtures** pass on .NET 10 (224 successful responses plus 5 error responses). The five error fixtures are not complete error coverage, and these offline results do not establish live runtime parity.
 - Typed resources, nullable reference annotations, cancellation tokens and lazy asynchronous pagination. Future response enum values are retained as strings and unknown response fields are ignored.
 - [API documentation](https://voicetel.com/docs/api/v0.9/voiceml/) · [Source](https://github.com/voicetel/voiceml-csharp-sdk) · [Changes](CHANGELOG.md)
 
@@ -14,7 +14,7 @@ Official asynchronous .NET client for VoiceML, VoiceTel's Twilio-compatible voic
 dotnet add package VoiceML
 ```
 
-[`VoiceML`](https://www.nuget.org/packages/VoiceML) is published on nuget.org by the `voicetel` organization, from this repository's publish workflow using trusted publishing. Packages target `net8.0` and `net10.0` and include the repository's **MIT with Commons Clause** license text, XML API documentation, deterministic assemblies, SourceLink information and a symbol package. There are no runtime NuGet dependencies.
+[`VoiceML`](https://www.nuget.org/packages/VoiceML) is published on nuget.org by the `voicetel` organization, from this repository's publish workflow using trusted publishing. Packages target `net10.0` and include the repository's **MIT with Commons Clause** license text, XML API documentation, deterministic assemblies, SourceLink information and a symbol package. There are no runtime NuGet dependencies.
 
 To build from source instead, for example to try unreleased changes, see [installation details](docs/installation.md).
 
@@ -160,7 +160,7 @@ Use `RequestValidator.ValidateRequest(apiKey, url, formPairs, signature)` to ver
 
 ## Development
 
-With the .NET 10 SDK and .NET 8 runtime installed:
+With the .NET 10 SDK installed:
 
 ```sh
 dotnet build -c Release

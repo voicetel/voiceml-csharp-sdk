@@ -201,6 +201,11 @@ public sealed record StartRecordingRequest : IFormSerializable
     /// <summary>Status-callback events to subscribe to.</summary>
     public string? RecordingStatusCallbackEvent { get; init; }
 
+    /// <summary>Silence-trimming mode. <c>trim-silence</c> trims leading and trailing
+    /// silence from the finished recording (the REST default is <c>do-not-trim</c>, unlike
+    /// the <c>&lt;Record&gt;</c> verb); any other value trims nothing.</summary>
+    public string? Trim { get; init; }
+
     /// <inheritdoc/>
     public IEnumerable<KeyValuePair<string, string?>> ToForm()
     {
@@ -211,6 +216,7 @@ public sealed record StartRecordingRequest : IFormSerializable
         yield return new("RecordingStatusCallback", RecordingStatusCallback);
         yield return new("RecordingStatusCallbackMethod", RecordingStatusCallbackMethod);
         yield return new("RecordingStatusCallbackEvent", RecordingStatusCallbackEvent);
+        yield return new("Trim", Trim);
     }
 }
 

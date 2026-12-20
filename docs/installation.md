@@ -10,7 +10,7 @@ dotnet add package VoiceML
 
 ## From source
 
-Use a source build to try changes that are not yet released. The .NET 10 SDK builds both `net8.0` and `net10.0` assets.
+Use a source build to try changes that are not yet released. The .NET 10 SDK builds the `net10.0` asset.
 
 ### Local NuGet feed
 
@@ -25,7 +25,7 @@ dotnet add MyVoiceApp/MyVoiceApp.csproj package VoiceML --version "$version" --s
 dotnet build MyVoiceApp/MyVoiceApp.csproj -c Release
 ```
 
-The explicit `--source` selects your local feed rather than nuget.org. A .NET 8 application can use `-f net8.0` instead; use .NET 10 for new applications because .NET 8 support ends on 2026-11-10.
+The explicit `--source` selects your local feed rather than nuget.org. Use .NET 10 for new applications; .NET 8 support ended on 2026-11-10 and is no longer packaged.
 
 ### ProjectReference
 
