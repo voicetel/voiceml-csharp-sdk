@@ -11,10 +11,10 @@ namespace VoiceML.Models;
 public sealed record Media
 {
     /// <summary>Media SID (<c>ME</c> + 32 hex).</summary>
-    [JsonPropertyName("sid")] public string Sid { get; init; } = "";
+    [JsonPropertyName("sid")] public string? Sid { get; init; }
 
     /// <summary>Owning Account SID.</summary>
-    [JsonPropertyName("account_sid")] public string AccountSid { get; init; } = "";
+    [JsonPropertyName("account_sid")] public string? AccountSid { get; init; }
 
     /// <summary>Parent Message SID (<c>SM</c>/<c>MM</c> + 32 hex).</summary>
     [JsonPropertyName("parent_sid")] public string? ParentSid { get; init; }

@@ -10,23 +10,23 @@ namespace VoiceML.Models;
 public sealed record MessageFeedback
 {
     /// <summary>Owning account SID.</summary>
-    [JsonPropertyName("account_sid")] public string AccountSid { get; init; } = "";
+    [JsonPropertyName("account_sid")] public string? AccountSid { get; init; }
 
     /// <summary>SID of the Message the feedback was submitted for.</summary>
-    [JsonPropertyName("message_sid")] public string MessageSid { get; init; } = "";
+    [JsonPropertyName("message_sid")] public string? MessageSid { get; init; }
 
     /// <summary>Delivery outcome. See <see cref="VoiceML.MessageFeedbackOutcome"/> for the
     /// allowed string constants; future values are preserved as strings.</summary>
     [JsonPropertyName("outcome")] public string Outcome { get; init; } = "";
 
     /// <summary>Creation timestamp (RFC 2822).</summary>
-    [JsonPropertyName("date_created")] public string DateCreated { get; init; } = "";
+    [JsonPropertyName("date_created")] public string? DateCreated { get; init; }
 
     /// <summary>Last-modification timestamp (RFC 2822).</summary>
-    [JsonPropertyName("date_updated")] public string DateUpdated { get; init; } = "";
+    [JsonPropertyName("date_updated")] public string? DateUpdated { get; init; }
 
     /// <summary>URI of this Feedback resource.</summary>
-    [JsonPropertyName("uri")] public string Uri { get; init; } = "";
+    [JsonPropertyName("uri")] public string? Uri { get; init; }
 }
 
 /// <summary>Body for <c>POST /Messages/{Sid}/Feedback.json</c>. Any value other than

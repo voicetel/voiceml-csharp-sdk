@@ -82,6 +82,9 @@ public sealed class VoiceMLClient : IDisposable
     /// <summary>Operations on the authenticated account itself (self-serve fetch/update).</summary>
     public AccountsResource Accounts { get; }
 
+    /// <summary>API key metadata and one-time secret creation.</summary>
+    public KeysResource Keys { get; }
+
     /// <summary>The account balance (a static zero — VoiceML is operator-billed).</summary>
     public BalanceResource Balance { get; }
 
@@ -129,6 +132,7 @@ public sealed class VoiceMLClient : IDisposable
 
         Calls = new CallsResource(_transport);
         Accounts = new AccountsResource(_transport);
+        Keys = new KeysResource(_transport);
         Balance = new BalanceResource(_transport);
         OutgoingCallerIds = new OutgoingCallerIdsResource(_transport);
         Transcriptions = new TranscriptionsResource(_transport);

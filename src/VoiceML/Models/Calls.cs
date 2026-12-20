@@ -193,6 +193,12 @@ public sealed record CreateCallRequest : IFormSerializable
     /// <summary>Caller ID override (E.164 or short name).</summary>
     public string? CallerId { get; init; }
 
+    /// <summary>From-header display name for calls to a SIP address.</summary>
+    public string? CallerDisplayName { get; init; }
+
+    /// <summary>Webhook requested when a call to a client identity starts.</summary>
+    public string? ClientNotificationUrl { get; init; }
+
     /// <summary>Call reason (free-form).</summary>
     public string? CallReason { get; init; }
 
@@ -249,6 +255,8 @@ public sealed record CreateCallRequest : IFormSerializable
         yield return new("TimeLimit", TimeLimit?.ToString());
         yield return new("SendDigits", SendDigits);
         yield return new("CallerId", CallerId);
+        yield return new("CallerDisplayName", CallerDisplayName);
+        yield return new("ClientNotificationUrl", ClientNotificationUrl);
         yield return new("CallReason", CallReason);
         yield return new("SipAuthUsername", SipAuthUsername);
         yield return new("SipAuthPassword", SipAuthPassword);

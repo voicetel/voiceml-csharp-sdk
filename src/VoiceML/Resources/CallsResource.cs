@@ -344,6 +344,34 @@ public sealed class CallsResource : ResourceBase
     }
 
     // -------------------------------------------------------------------
+    // /Calls/{sid}/UserDefinedMessageSubscriptions
+    // -------------------------------------------------------------------
+
+    /// <summary>Subscribe a webhook to user-defined messages for a call.</summary>
+    public async Task<UserDefinedMessageSubscription> CreateUserDefinedMessageSubscriptionAsync(
+        string callSid,
+        CreateUserDefinedMessageSubscriptionRequest request,
+        CancellationToken ct = default)
+    {
+        var result = await Transport.SendAsync<UserDefinedMessageSubscription>(
+            HttpMethod.Post,
+            Path("Calls", callSid, "UserDefinedMessageSubscriptions"),
+            formBody: request.ToForm(),
+            ct: ct).ConfigureAwait(false);
+        return result ?? throw new ApiException("empty body on POST /Calls/{sid}/UserDefinedMessageSubscriptions", 201);
+    }
+
+    /// <summary>Delete a user-defined-message subscription.</summary>
+    public Task DeleteUserDefinedMessageSubscriptionAsync(
+        string callSid,
+        string sid,
+        CancellationToken ct = default)
+        => Transport.SendNoContentAsync(
+            HttpMethod.Delete,
+            Path("Calls", callSid, "UserDefinedMessageSubscriptions", sid),
+            ct: ct);
+
+    // -------------------------------------------------------------------
     // /Calls/{sid}/UserDefinedMessages — server returns 501 (compat stub)
     // -------------------------------------------------------------------
 

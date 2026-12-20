@@ -11,25 +11,25 @@ namespace VoiceML.Models;
 public sealed record CallPayment
 {
     /// <summary>Payment SID (<c>PY</c> + 32 hex).</summary>
-    [JsonPropertyName("sid")] public string Sid { get; init; } = "";
+    [JsonPropertyName("sid")] public string? Sid { get; init; }
 
     /// <summary>Owning Account SID.</summary>
-    [JsonPropertyName("account_sid")] public string AccountSid { get; init; } = "";
+    [JsonPropertyName("account_sid")] public string? AccountSid { get; init; }
 
     /// <summary>The Call SID this payment session is bound to.</summary>
-    [JsonPropertyName("call_sid")] public string CallSid { get; init; } = "";
+    [JsonPropertyName("call_sid")] public string? CallSid { get; init; }
 
     /// <summary>Twilio API version label.</summary>
     [JsonPropertyName("api_version")] public string ApiVersion { get; init; } = "";
 
     /// <summary>RFC 2822 creation timestamp.</summary>
-    [JsonPropertyName("date_created")] public string DateCreated { get; init; } = "";
+    [JsonPropertyName("date_created")] public string? DateCreated { get; init; }
 
     /// <summary>RFC 2822 last-modification timestamp.</summary>
-    [JsonPropertyName("date_updated")] public string DateUpdated { get; init; } = "";
+    [JsonPropertyName("date_updated")] public string? DateUpdated { get; init; }
 
     /// <summary>URI of this CallPayment resource.</summary>
-    [JsonPropertyName("uri")] public string Uri { get; init; } = "";
+    [JsonPropertyName("uri")] public string? Uri { get; init; }
 }
 
 /// <summary>String constants for the <c>BankAccountType</c> field on a <c>&lt;Pay&gt;</c> session.</summary>

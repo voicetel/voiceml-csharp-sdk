@@ -45,6 +45,10 @@ public sealed record SipDomain
     [JsonPropertyName("byoc_trunk_sid")] public string? ByocTrunkSid { get; init; }
     /// <summary>SID of the related Emergency Caller.</summary>
     [JsonPropertyName("emergency_caller_sid")] public string? EmergencyCallerSid { get; init; }
+    /// <summary>Caller ID presented by a default transfer.</summary>
+    [JsonPropertyName("transfer_caller_id")] public string? TransferCallerId { get; init; }
+    /// <summary>Which REGISTER transfers this domain allows.</summary>
+    [JsonPropertyName("transfer_mode")] public string? TransferMode { get; init; }
     /// <summary>Timestamp when this resource was created.</summary>
     [JsonPropertyName("date_created")] public string? DateCreated { get; init; }
     /// <summary>Timestamp of the most recent modification to this resource.</summary>
@@ -251,6 +255,10 @@ public sealed record CreateSipDomainRequest : IFormSerializable
     public string? ByocTrunkSid { get; init; }
     /// <summary>SID of the related Emergency Caller.</summary>
     public string? EmergencyCallerSid { get; init; }
+    /// <summary>Caller ID presented by a default transfer.</summary>
+    public string? TransferCallerId { get; init; }
+    /// <summary>Which REGISTER transfers this domain allows.</summary>
+    public string? TransferMode { get; init; }
 
     /// <summary>Render the declared request fields as form pairs; lists use repeated keys and null values are omitted by the transport.</summary>
     public IEnumerable<KeyValuePair<string, string?>> ToForm()
@@ -268,6 +276,8 @@ public sealed record CreateSipDomainRequest : IFormSerializable
         yield return new("EmergencyCallingEnabled", EmergencyCallingEnabled?.ToString().ToLowerInvariant());
         yield return new("ByocTrunkSid", ByocTrunkSid);
         yield return new("EmergencyCallerSid", EmergencyCallerSid);
+        yield return new("TransferCallerId", TransferCallerId);
+        yield return new("TransferMode", TransferMode);
     }
 }
 
@@ -298,6 +308,10 @@ public sealed record UpdateSipDomainRequest : IFormSerializable
     public string? ByocTrunkSid { get; init; }
     /// <summary>SID of the related Emergency Caller.</summary>
     public string? EmergencyCallerSid { get; init; }
+    /// <summary>Caller ID presented by a default transfer.</summary>
+    public string? TransferCallerId { get; init; }
+    /// <summary>Which REGISTER transfers this domain allows.</summary>
+    public string? TransferMode { get; init; }
 
     /// <summary>Render the declared request fields as form pairs; lists use repeated keys and null values are omitted by the transport.</summary>
     public IEnumerable<KeyValuePair<string, string?>> ToForm()
@@ -314,6 +328,8 @@ public sealed record UpdateSipDomainRequest : IFormSerializable
         yield return new("EmergencyCallingEnabled", EmergencyCallingEnabled?.ToString().ToLowerInvariant());
         yield return new("ByocTrunkSid", ByocTrunkSid);
         yield return new("EmergencyCallerSid", EmergencyCallerSid);
+        yield return new("TransferCallerId", TransferCallerId);
+        yield return new("TransferMode", TransferMode);
     }
 }
 

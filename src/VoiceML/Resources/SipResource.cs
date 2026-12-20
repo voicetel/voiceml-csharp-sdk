@@ -77,6 +77,30 @@ public sealed class SipDomainsResource : ResourceBase
     public Task DeleteAsync(string domainSid, CancellationToken ct = default) =>
         Transport.SendAsync<object>(HttpMethod.Delete, Path("SIP", "Domains", domainSid), ct: ct);
 
+    /// <summary>Fetch a domain's recording setting.</summary>
+    public async Task<SipDomainRecording> GetRecordingAsync(string domainSid, CancellationToken ct = default)
+    {
+        var result = await Transport.SendAsync<SipDomainRecording>(
+            HttpMethod.Get,
+            Path("SIP", "Domains", domainSid, "Recording"),
+            ct: ct).ConfigureAwait(false);
+        return result ?? throw new ApiException("empty body on GET /SIP/Domains/{sid}/Recording", 200);
+    }
+
+    /// <summary>Update a domain's recording setting.</summary>
+    public async Task<SipDomainRecording> UpdateRecordingAsync(
+        string domainSid,
+        UpdateSipDomainRecordingRequest request,
+        CancellationToken ct = default)
+    {
+        var result = await Transport.SendAsync<SipDomainRecording>(
+            HttpMethod.Post,
+            Path("SIP", "Domains", domainSid, "Recording"),
+            formBody: request.ToForm(),
+            ct: ct).ConfigureAwait(false);
+        return result ?? throw new ApiException("empty body on POST /SIP/Domains/{sid}/Recording", 200);
+    }
+
     // --- Historical CredentialList mappings ---------------------------------
 
     /// <summary>List Credential List Mappings sip domains. Route: SIP, Domains, domainSid, CredentialListMappings.</summary>
