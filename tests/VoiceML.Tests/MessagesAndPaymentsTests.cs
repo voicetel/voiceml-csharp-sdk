@@ -218,7 +218,6 @@ public class MessagesAndPaymentsTests
 
             return Reply(HttpStatusCode.Created, $$"""
                 {"sid":"{{PaymentSid}}","account_sid":"{{Sid}}","call_sid":"{{CallSid}}",
-                 "api_version":"2010-04-01",
                  "date_created":"Mon, 01 Jun 2026 12:00:00 +0000",
                  "date_updated":"Mon, 01 Jun 2026 12:00:00 +0000",
                  "uri":"/2010-04-01/Accounts/{{Sid}}/Calls/{{CallSid}}/Payments/{{PaymentSid}}.json"}
@@ -259,12 +258,13 @@ public class MessagesAndPaymentsTests
             Assert.EndsWith($"/Calls/{CallSid}/Payments/{PaymentSid}.json", req.RequestUri!.AbsolutePath);
             var body = req.Content!.ReadAsStringAsync().Result;
             var form = ParseForm(body);
+            Assert.Equal("idem-update-complete", form["IdempotencyKey"]);
+            Assert.Equal("https://example.com/pay-status", form["StatusCallback"]);
             Assert.Equal("complete", form["Status"]);
             Assert.False(form.ContainsKey("Capture"));
 
             return Reply(HttpStatusCode.Accepted, $$"""
                 {"sid":"{{PaymentSid}}","account_sid":"{{Sid}}","call_sid":"{{CallSid}}",
-                 "api_version":"2010-04-01",
                  "date_created":"Mon, 01 Jun 2026 12:00:00 +0000",
                  "date_updated":"Mon, 01 Jun 2026 12:05:00 +0000",
                  "uri":"/x"}
@@ -273,6 +273,8 @@ public class MessagesAndPaymentsTests
         using var client = NewClient(handler);
         var pay = await client.Calls.UpdatePaymentAsync(CallSid, PaymentSid, new UpdatePaymentRequest
         {
+            IdempotencyKey = "idem-update-complete",
+            StatusCallback = "https://example.com/pay-status",
             Status = PaymentSessionStatus.Complete,
         });
         Assert.Equal(PaymentSid, pay.Sid);
@@ -285,11 +287,12 @@ public class MessagesAndPaymentsTests
         {
             var body = req.Content!.ReadAsStringAsync().Result;
             var form = ParseForm(body);
+            Assert.Equal("idem-update-capture", form["IdempotencyKey"]);
+            Assert.Equal("https://example.com/pay-status", form["StatusCallback"]);
             Assert.Equal("security-code", form["Capture"]);
             Assert.False(form.ContainsKey("Status"));
             return Reply(HttpStatusCode.Accepted, $$"""
                 {"sid":"{{PaymentSid}}","account_sid":"{{Sid}}","call_sid":"{{CallSid}}",
-                 "api_version":"2010-04-01",
                  "date_created":"Mon, 01 Jun 2026 12:00:00 +0000",
                  "date_updated":"Mon, 01 Jun 2026 12:05:00 +0000",
                  "uri":"/x"}
@@ -298,6 +301,8 @@ public class MessagesAndPaymentsTests
         using var client = NewClient(handler);
         var pay = await client.Calls.UpdatePaymentAsync(CallSid, PaymentSid, new UpdatePaymentRequest
         {
+            IdempotencyKey = "idem-update-capture",
+            StatusCallback = "https://example.com/pay-status",
             Capture = PaymentCapture.SecurityCode,
         });
         Assert.Equal(PaymentSid, pay.Sid);

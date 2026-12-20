@@ -194,7 +194,8 @@ public class SmokeTests
             """{"code":20501,"message":"Not Implemented"}"""));
         using var client = NewClient(handler);
         var ex = await Assert.ThrowsAsync<NotImplementedAPIException>(
-            () => client.Calls.SendUserDefinedMessageAsync(CallSid));
+            () => client.Calls.SendUserDefinedMessageAsync(CallSid,
+                new CreateUserDefinedMessageRequest { Content = "{}" }));
         Assert.Equal(501, ex.StatusCode);
     }
 

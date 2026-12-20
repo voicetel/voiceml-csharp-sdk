@@ -166,26 +166,26 @@ public sealed class SipDomainsResource : ResourceBase
     // --- Auth/Calls/CredentialListMappings ----------------------------------
 
     /// <summary>List Auth Calls Credential List Mappings sip domains. Route: SIP, Domains, domainSid, Auth, Calls, CredentialListMappings.</summary>
-    public async Task<SipCredentialListMappingList> ListAuthCallsCredentialListMappingsAsync(string domainSid, ListSipMappingPageParams? filter = null, CancellationToken ct = default)
+    public async Task<SipAuthDomainMappingList> ListAuthCallsCredentialListMappingsAsync(string domainSid, ListSipMappingPageParams? filter = null, CancellationToken ct = default)
     {
         var p = filter ?? new ListSipMappingPageParams();
-        return await Transport.SendAsync<SipCredentialListMappingList>(HttpMethod.Get,
+        return await Transport.SendAsync<SipAuthDomainMappingList>(HttpMethod.Get,
             Path("SIP", "Domains", domainSid, "Auth", "Calls", "CredentialListMappings"), queryParams: p.ToQuery(), ct: ct).ConfigureAwait(false)
-            ?? new SipCredentialListMappingList();
+            ?? new SipAuthDomainMappingList();
     }
 
     /// <summary>Create Auth Calls Credential List Mapping sip domains. Route: SIP, Domains, domainSid, Auth, Calls, CredentialListMappings.</summary>
-    public async Task<SipDomainMapping> CreateAuthCallsCredentialListMappingAsync(string domainSid, CreateSipCredentialListMappingRequest request, CancellationToken ct = default)
+    public async Task<SipAuthDomainMapping> CreateAuthCallsCredentialListMappingAsync(string domainSid, CreateSipCredentialListMappingRequest request, CancellationToken ct = default)
     {
-        var r = await Transport.SendAsync<SipDomainMapping>(HttpMethod.Post,
+        var r = await Transport.SendAsync<SipAuthDomainMapping>(HttpMethod.Post,
             Path("SIP", "Domains", domainSid, "Auth", "Calls", "CredentialListMappings"), formBody: request.ToForm(), ct: ct).ConfigureAwait(false);
         return r ?? throw new ApiException("empty mapping POST", 200);
     }
 
     /// <summary>Get Auth Calls Credential List Mapping sip domains. Route: SIP, Domains, domainSid, Auth, Calls, CredentialListMappings, mappingSid.</summary>
-    public async Task<SipDomainMapping> GetAuthCallsCredentialListMappingAsync(string domainSid, string mappingSid, CancellationToken ct = default)
+    public async Task<SipAuthDomainMapping> GetAuthCallsCredentialListMappingAsync(string domainSid, string mappingSid, CancellationToken ct = default)
     {
-        var r = await Transport.SendAsync<SipDomainMapping>(HttpMethod.Get,
+        var r = await Transport.SendAsync<SipAuthDomainMapping>(HttpMethod.Get,
             Path("SIP", "Domains", domainSid, "Auth", "Calls", "CredentialListMappings", mappingSid), ct: ct).ConfigureAwait(false);
         return r ?? throw new ApiException("empty mapping GET", 200);
     }
@@ -197,26 +197,26 @@ public sealed class SipDomainsResource : ResourceBase
     // --- Auth/Calls/IpAccessControlListMappings ----------------------------
 
     /// <summary>List Auth Calls Ip Access Control List Mappings sip domains. Route: SIP, Domains, domainSid, Auth, Calls, IpAccessControlListMappings.</summary>
-    public async Task<SipIpAccessControlListMappingList> ListAuthCallsIpAccessControlListMappingsAsync(string domainSid, ListSipMappingPageParams? filter = null, CancellationToken ct = default)
+    public async Task<SipAuthDomainMappingList> ListAuthCallsIpAccessControlListMappingsAsync(string domainSid, ListSipMappingPageParams? filter = null, CancellationToken ct = default)
     {
         var p = filter ?? new ListSipMappingPageParams();
-        return await Transport.SendAsync<SipIpAccessControlListMappingList>(HttpMethod.Get,
+        return await Transport.SendAsync<SipAuthDomainMappingList>(HttpMethod.Get,
             Path("SIP", "Domains", domainSid, "Auth", "Calls", "IpAccessControlListMappings"), queryParams: p.ToQuery(), ct: ct).ConfigureAwait(false)
-            ?? new SipIpAccessControlListMappingList();
+            ?? new SipAuthDomainMappingList();
     }
 
     /// <summary>Create Auth Calls Ip Access Control List Mapping sip domains. Route: SIP, Domains, domainSid, Auth, Calls, IpAccessControlListMappings.</summary>
-    public async Task<SipDomainMapping> CreateAuthCallsIpAccessControlListMappingAsync(string domainSid, CreateSipIpAccessControlListMappingRequest request, CancellationToken ct = default)
+    public async Task<SipAuthDomainMapping> CreateAuthCallsIpAccessControlListMappingAsync(string domainSid, CreateSipIpAccessControlListMappingRequest request, CancellationToken ct = default)
     {
-        var r = await Transport.SendAsync<SipDomainMapping>(HttpMethod.Post,
+        var r = await Transport.SendAsync<SipAuthDomainMapping>(HttpMethod.Post,
             Path("SIP", "Domains", domainSid, "Auth", "Calls", "IpAccessControlListMappings"), formBody: request.ToForm(), ct: ct).ConfigureAwait(false);
         return r ?? throw new ApiException("empty mapping POST", 200);
     }
 
     /// <summary>Get Auth Calls Ip Access Control List Mapping sip domains. Route: SIP, Domains, domainSid, Auth, Calls, IpAccessControlListMappings, mappingSid.</summary>
-    public async Task<SipDomainMapping> GetAuthCallsIpAccessControlListMappingAsync(string domainSid, string mappingSid, CancellationToken ct = default)
+    public async Task<SipAuthDomainMapping> GetAuthCallsIpAccessControlListMappingAsync(string domainSid, string mappingSid, CancellationToken ct = default)
     {
-        var r = await Transport.SendAsync<SipDomainMapping>(HttpMethod.Get,
+        var r = await Transport.SendAsync<SipAuthDomainMapping>(HttpMethod.Get,
             Path("SIP", "Domains", domainSid, "Auth", "Calls", "IpAccessControlListMappings", mappingSid), ct: ct).ConfigureAwait(false);
         return r ?? throw new ApiException("empty mapping GET", 200);
     }
@@ -228,26 +228,26 @@ public sealed class SipDomainsResource : ResourceBase
     // --- Auth/Registrations/CredentialListMappings (no IP-ACL counterpart)
 
     /// <summary>List Auth Registrations Credential List Mappings sip domains. Route: SIP, Domains, domainSid, Auth, Registrations, CredentialListMappings.</summary>
-    public async Task<SipCredentialListMappingList> ListAuthRegistrationsCredentialListMappingsAsync(string domainSid, ListSipMappingPageParams? filter = null, CancellationToken ct = default)
+    public async Task<SipAuthDomainMappingList> ListAuthRegistrationsCredentialListMappingsAsync(string domainSid, ListSipMappingPageParams? filter = null, CancellationToken ct = default)
     {
         var p = filter ?? new ListSipMappingPageParams();
-        return await Transport.SendAsync<SipCredentialListMappingList>(HttpMethod.Get,
+        return await Transport.SendAsync<SipAuthDomainMappingList>(HttpMethod.Get,
             Path("SIP", "Domains", domainSid, "Auth", "Registrations", "CredentialListMappings"), queryParams: p.ToQuery(), ct: ct).ConfigureAwait(false)
-            ?? new SipCredentialListMappingList();
+            ?? new SipAuthDomainMappingList();
     }
 
     /// <summary>Create Auth Registrations Credential List Mapping sip domains. Route: SIP, Domains, domainSid, Auth, Registrations, CredentialListMappings.</summary>
-    public async Task<SipDomainMapping> CreateAuthRegistrationsCredentialListMappingAsync(string domainSid, CreateSipCredentialListMappingRequest request, CancellationToken ct = default)
+    public async Task<SipAuthDomainMapping> CreateAuthRegistrationsCredentialListMappingAsync(string domainSid, CreateSipCredentialListMappingRequest request, CancellationToken ct = default)
     {
-        var r = await Transport.SendAsync<SipDomainMapping>(HttpMethod.Post,
+        var r = await Transport.SendAsync<SipAuthDomainMapping>(HttpMethod.Post,
             Path("SIP", "Domains", domainSid, "Auth", "Registrations", "CredentialListMappings"), formBody: request.ToForm(), ct: ct).ConfigureAwait(false);
         return r ?? throw new ApiException("empty mapping POST", 200);
     }
 
     /// <summary>Get Auth Registrations Credential List Mapping sip domains. Route: SIP, Domains, domainSid, Auth, Registrations, CredentialListMappings, mappingSid.</summary>
-    public async Task<SipDomainMapping> GetAuthRegistrationsCredentialListMappingAsync(string domainSid, string mappingSid, CancellationToken ct = default)
+    public async Task<SipAuthDomainMapping> GetAuthRegistrationsCredentialListMappingAsync(string domainSid, string mappingSid, CancellationToken ct = default)
     {
-        var r = await Transport.SendAsync<SipDomainMapping>(HttpMethod.Get,
+        var r = await Transport.SendAsync<SipAuthDomainMapping>(HttpMethod.Get,
             Path("SIP", "Domains", domainSid, "Auth", "Registrations", "CredentialListMappings", mappingSid), ct: ct).ConfigureAwait(false);
         return r ?? throw new ApiException("empty mapping GET", 200);
     }
