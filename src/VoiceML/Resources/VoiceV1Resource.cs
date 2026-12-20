@@ -25,6 +25,8 @@ public sealed class VoiceV1Resource
     public VoiceV1ConnectionPoliciesResource ConnectionPolicies { get; }
     /// <summary>Read and update dialing-permission settings.</summary>
     public VoiceV1SettingsResource Settings { get; }
+    /// <summary>List countries, high-risk prefixes, and bulk dialing-permission updates.</summary>
+    public VoiceV1DialingPermissionsResource DialingPermissions { get; }
 
     internal VoiceV1Resource(Transport transport)
     {
@@ -33,6 +35,7 @@ public sealed class VoiceV1Resource
         ByocTrunks = new VoiceV1ByocTrunksResource(transport);
         ConnectionPolicies = new VoiceV1ConnectionPoliciesResource(transport);
         Settings = new VoiceV1SettingsResource(transport);
+        DialingPermissions = new VoiceV1DialingPermissionsResource(transport);
     }
 }
 

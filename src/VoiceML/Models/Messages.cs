@@ -8,23 +8,23 @@ namespace VoiceML.Models;
 public sealed record Message
 {
     /// <summary>Message SID (<c>SM</c> + 32 hex).</summary>
-    [JsonPropertyName("sid")] public string Sid { get; init; } = "";
+    [JsonPropertyName("sid")] public string? Sid { get; init; }
 
     /// <summary>Owning Account SID.</summary>
-    [JsonPropertyName("account_sid")] public string AccountSid { get; init; } = "";
+    [JsonPropertyName("account_sid")] public string? AccountSid { get; init; }
 
     /// <summary>Twilio API version label (always <c>2010-04-01</c> on this surface).</summary>
-    [JsonPropertyName("api_version")] public string ApiVersion { get; init; } = "";
+    [JsonPropertyName("api_version")] public string? ApiVersion { get; init; }
 
     /// <summary>Destination phone number, E.164.</summary>
-    [JsonPropertyName("to")] public string To { get; init; } = "";
+    [JsonPropertyName("to")] public string? To { get; init; }
 
     /// <summary>Source phone number. Mapped from JSON <c>from</c>; <c>from</c> is a C# keyword,
     /// so the property is named <c>From</c> here.</summary>
-    [JsonPropertyName("from")] public string From { get; init; } = "";
+    [JsonPropertyName("from")] public string? From { get; init; }
 
     /// <summary>Message text. Empty string after a redaction update.</summary>
-    [JsonPropertyName("body")] public string Body { get; init; } = "";
+    [JsonPropertyName("body")] public string? Body { get; init; }
 
     /// <summary>Message status. One of <c>queued</c>, <c>sending</c>, <c>sent</c>, <c>failed</c>,
     /// <c>delivered</c>, <c>undelivered</c>, <c>receiving</c>, <c>received</c>, <c>accepted</c>,
@@ -34,10 +34,10 @@ public sealed record Message
 
     /// <summary>Per-message segment count. Twilio surfaces this as a string on the wire
     /// (not an integer) — the SDK preserves that shape for strict-binding compatibility.</summary>
-    [JsonPropertyName("num_segments")] public string NumSegments { get; init; } = "";
+    [JsonPropertyName("num_segments")] public string? NumSegments { get; init; }
 
     /// <summary>Number of media attachments, string-encoded on the wire like <see cref="NumSegments"/>.</summary>
-    [JsonPropertyName("num_media")] public string NumMedia { get; init; } = "";
+    [JsonPropertyName("num_media")] public string? NumMedia { get; init; }
 
     /// <summary>Message direction: <c>outbound-api</c>, <c>outbound-call</c>,
     /// <c>outbound-reply</c>, or <c>inbound</c>.</summary>
@@ -61,16 +61,16 @@ public sealed record Message
     [JsonPropertyName("messaging_service_sid")] public string? MessagingServiceSid { get; init; }
 
     /// <summary>RFC 2822 creation timestamp.</summary>
-    [JsonPropertyName("date_created")] public string DateCreated { get; init; } = "";
+    [JsonPropertyName("date_created")] public string? DateCreated { get; init; }
 
     /// <summary>RFC 2822 last-modification timestamp.</summary>
-    [JsonPropertyName("date_updated")] public string DateUpdated { get; init; } = "";
+    [JsonPropertyName("date_updated")] public string? DateUpdated { get; init; }
 
     /// <summary>RFC 2822 send timestamp. <c>null</c> until the message has been dispatched.</summary>
     [JsonPropertyName("date_sent")] public string? DateSent { get; init; }
 
     /// <summary>URI of this Message resource.</summary>
-    [JsonPropertyName("uri")] public string Uri { get; init; } = "";
+    [JsonPropertyName("uri")] public string? Uri { get; init; }
 
     /// <summary>Map of subresource name → URI (currently <c>media</c> and <c>feedback</c>).</summary>
     [JsonPropertyName("subresource_uris")] public Dictionary<string, string>? SubresourceUris { get; init; }

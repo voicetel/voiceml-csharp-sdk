@@ -700,9 +700,9 @@ public class SmokeTests
     }
 
     [Fact]
-    public void Version_Is092()
+    public void Version_Is096()
     {
-        Assert.Equal("0.9.5", VoiceML.VoiceMLVersion.Version);
+        Assert.Equal("0.9.6", VoiceML.VoiceMLVersion.Version);
     }
 
     [Fact]

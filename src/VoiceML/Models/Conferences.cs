@@ -223,11 +223,19 @@ public sealed record UpdateParticipantRequest : IFormSerializable
     /// <summary>Place the participant on hold, or take them off hold.</summary>
     public bool? Hold { get; init; }
 
+    /// <summary>SID of the participant this coach can speak to.</summary>
+    public string? CallSidToCoach { get; init; }
+
+    /// <summary>Whether this participant coaches another participant.</summary>
+    public bool? Coaching { get; init; }
+
     /// <inheritdoc/>
     public IEnumerable<KeyValuePair<string, string?>> ToForm()
     {
         yield return new("Muted", FormHelpers.BoolStr(Muted));
         yield return new("Hold", FormHelpers.BoolStr(Hold));
+        yield return new("CallSidToCoach", CallSidToCoach);
+        yield return new("Coaching", FormHelpers.BoolStr(Coaching));
     }
 }
 
@@ -240,6 +248,15 @@ public sealed record CreateParticipantRequest : IFormSerializable
 
     /// <summary>Destination number for the outbound leg.</summary>
     public required string To { get; init; }
+
+    /// <summary>SID of the participant this coach can speak to.</summary>
+    public string? CallSidToCoach { get; init; }
+
+    /// <summary>Webhook requested when a call to a client identity starts.</summary>
+    public string? ClientNotificationUrl { get; init; }
+
+    /// <summary>Whether this participant coaches another participant.</summary>
+    public bool? Coaching { get; init; }
 
     /// <summary>Participant label.</summary>
     public string? Label { get; init; }
@@ -255,6 +272,9 @@ public sealed record CreateParticipantRequest : IFormSerializable
 
     /// <summary>Dial timeout in seconds.</summary>
     public int? Timeout { get; init; }
+
+    /// <summary>Maximum participant call duration in seconds.</summary>
+    public int? TimeLimit { get; init; }
 
     /// <summary>Status callback URL.</summary>
     public string? StatusCallback { get; init; }
@@ -280,11 +300,15 @@ public sealed record CreateParticipantRequest : IFormSerializable
     {
         yield return new("From", From);
         yield return new("To", To);
+        yield return new("CallSidToCoach", CallSidToCoach);
+        yield return new("ClientNotificationUrl", ClientNotificationUrl);
+        yield return new("Coaching", FormHelpers.BoolStr(Coaching));
         yield return new("Label", Label);
         yield return new("Muted", FormHelpers.BoolStr(Muted));
         yield return new("StartConferenceOnEnter", FormHelpers.BoolStr(StartConferenceOnEnter));
         yield return new("EndConferenceOnExit", FormHelpers.BoolStr(EndConferenceOnExit));
         yield return new("Timeout", Timeout?.ToString());
+        yield return new("TimeLimit", TimeLimit?.ToString());
         yield return new("StatusCallback", StatusCallback);
         yield return new("StatusCallbackMethod", StatusCallbackMethod);
         yield return new("StatusCallbackEvent", StatusCallbackEvent);

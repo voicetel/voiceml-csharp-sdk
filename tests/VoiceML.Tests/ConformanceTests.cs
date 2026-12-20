@@ -162,12 +162,19 @@ public class ConformanceTests
         Assert.Equal(expected.MoreInfo, root.GetProperty("more_info").GetString());
     }
 
+    private static void AssertKey(Key value)
+    {
+        Assert.Equal("SKaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", value.Sid);
+        Assert.Equal("foo", value.FriendlyName);
+        Assert.Equal("Mon, 13 Jun 2016 22:50:08 +0000", value.DateCreated);
+        Assert.Equal("Mon, 13 Jun 2016 22:50:08 +0000", value.DateUpdated);
+    }
+
     [CorpusTheory]
     [MemberData(nameof(LoadEntries))]
     public void TwilioFixtureConforms(string opId, string exampleName, string fixturePath,
         ConformanceEntry? entry)
     {
-        _ = exampleName; // surfaced via theory display name only
         if (opId == FixturesUnsetSentinel || entry is null)
         {
             throw new InvalidOperationException("Private fixture corpus is not mounted.");
@@ -184,6 +191,68 @@ public class ConformanceTests
         var body = File.ReadAllText(fixturePath);
         switch (opId)
         {
+            case "CreateUserDefinedMessageSubscription":
+                {
+                    var v = JsonSerializer.Deserialize<UserDefinedMessageSubscription>(body, JsonOpts)!;
+                    Assert.Equal("ZYaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", v.Sid);
+                    Assert.Equal("ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", v.AccountSid);
+                    Assert.Equal("CAaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", v.CallSid);
+                    Assert.Equal("Wed, 18 Dec 2019 20:02:01 +0000", v.DateCreated);
+                    Assert.Equal("/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Calls/CAaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/UserDefinedMessageSubscriptions/ZYaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.json", v.Uri);
+                    break;
+                }
+            case "CreateNewKey":
+                {
+                    var v = JsonSerializer.Deserialize<NewKey>(body, JsonOpts)!;
+                    AssertKey(v);
+                    Assert.Equal("foobar", v.Secret);
+                    break;
+                }
+            case "FetchKey":
+            case "UpdateKey":
+                {
+                    var v = JsonSerializer.Deserialize<Key>(body, JsonOpts)!;
+                    AssertKey(v);
+                    break;
+                }
+            case "ListKey":
+                {
+                    var v = JsonSerializer.Deserialize<KeyList>(body, JsonOpts)!;
+                    const string pageUri = "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Keys.json?PageSize=50&Page=0";
+                    Assert.Equal(0, v.PageNumber);
+                    Assert.Equal(50, v.PageSize);
+                    Assert.Equal(0, v.Start);
+                    Assert.Equal(0, v.End);
+                    Assert.Equal(pageUri, v.FirstPageUri);
+                    Assert.Equal(pageUri, v.Uri);
+                    Assert.Null(v.NextPageUri);
+                    Assert.Null(v.PreviousPageUri);
+                    Assert.NotNull(v.Keys);
+                    if (exampleName == "readEmpty")
+                    {
+                        Assert.Empty(v.Keys);
+                    }
+                    else if (exampleName == "readFull")
+                    {
+                        AssertKey(Assert.Single(v.Keys));
+                    }
+                    else
+                    {
+                        throw new InvalidOperationException($"unknown ListKey example: {exampleName}");
+                    }
+                    break;
+                }
+            case "CreateMessageFeedback":
+                {
+                    var v = JsonSerializer.Deserialize<MessageFeedback>(body, JsonOpts)!;
+                    Assert.Equal("ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", v.AccountSid);
+                    Assert.Equal("MMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", v.MessageSid);
+                    Assert.Equal("Thu, 30 Jul 2015 20:00:00 +0000", v.DateCreated);
+                    Assert.Equal("Thu, 30 Jul 2015 20:00:00 +0000", v.DateUpdated);
+                    Assert.Equal("/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages/MMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Feedback.json", v.Uri);
+                    Assert.Equal(MessageFeedbackOutcome.Confirmed, v.Outcome);
+                    break;
+                }
             case "CreateCall":
             case "FetchCall":
             case "UpdateCall":
