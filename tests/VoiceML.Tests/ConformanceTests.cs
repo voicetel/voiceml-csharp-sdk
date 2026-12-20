@@ -16,6 +16,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using VoiceML.Models;
@@ -53,14 +54,53 @@ public class ConformanceTests
         "UpdateMessage",
     };
 
-    private sealed record ConformanceEntry(
+    public sealed record ConformanceEntry(
         [property: JsonPropertyName("resource")] string Resource,
         [property: JsonPropertyName("method")] string Method,
         [property: JsonPropertyName("status")] string Status,
         [property: JsonPropertyName("operation_id")] string OperationId,
         [property: JsonPropertyName("example_name")] string ExampleName,
         [property: JsonPropertyName("path")] string Path,
-        [property: JsonPropertyName("file")] string File);
+        [property: JsonPropertyName("file")] string File,
+        [property: JsonPropertyName("headers")] Dictionary<string, string>? Headers);
+
+    private sealed record ErrorExpectation(
+        int Status,
+        int Code,
+        string Message,
+        string MoreInfo,
+        Dictionary<string, string> Headers);
+
+    // Every canonical error response has an explicit expectation. Unknown
+    // errors fail closed instead of entering the successful-model switch.
+    private static readonly Dictionary<string, ErrorExpectation> ErrorFixtures = new()
+    {
+        ["ListCall/validationAfterSid"] = new(400, 20001,
+            "The CallSid you supplied for AfterSid is invalid: garbage",
+            "https://www.twilio.com/docs/errors/20001",
+            new() { { "Content-Type", "application/json;charset=utf-8" } }),
+        ["ListCall/authenticationMissing"] = new(401, 20003,
+            "Authentication Error - No credentials provided",
+            "https://www.twilio.com/docs/errors/20003",
+            new()
+            {
+                { "Content-Type", "application/json" },
+                { "WWW-Authenticate", "Basic realm=\"Twilio API\"" },
+                { "X-Twilio-Error-Code", "20003" },
+            }),
+        ["CreateParticipant/conflictWhisperParticipantMissing"] = new(409, 16028,
+            "Participant to be whispered is not present in the conference",
+            "https://www.twilio.com/docs/errors/16028",
+            new() { { "Content-Type", "application/json;charset=utf-8" } }),
+        ["voice.v1.ipRecords.create/authorizationClaimRefused"] = new(403, 20003,
+            "Not authorized to claim the specified IP address or CIDR block",
+            "https://www.twilio.com/docs/errors/20003",
+            new() { { "Content-Type", "application/json;charset=utf-8" } }),
+        ["FetchRecording/notFound"] = new(404, 20404,
+            "The requested resource /2010-04-01/Accounts/<account>/Recordings/<RE#1>.json was not found",
+            "https://www.twilio.com/docs/errors/20404",
+            new() { { "Content-Type", "application/json;charset=utf-8" } }),
+    };
 
     // Keep discovery data non-empty when the private corpus is absent.
     // CorpusTheoryAttribute reports an explicit skip in that case; the
@@ -72,32 +112,70 @@ public class ConformanceTests
         var root = Environment.GetEnvironmentVariable(FixturesEnv);
         if (string.IsNullOrEmpty(root))
         {
-            yield return new object[] { FixturesUnsetSentinel, "", "" };
+            yield return new object[] { FixturesUnsetSentinel, "", "", null! };
             yield break;
         }
         var indexPath = Path.Combine(root, "index.json");
         if (!File.Exists(indexPath))
         {
-            yield return new object[] { FixturesUnsetSentinel, "", "" };
+            yield return new object[] { FixturesUnsetSentinel, "", "", null! };
             yield break;
         }
         var json = File.ReadAllText(indexPath);
         var entries = JsonSerializer.Deserialize<List<ConformanceEntry>>(json, JsonOpts)
                       ?? new List<ConformanceEntry>();
+        var errorCount = entries.Count(e => int.Parse(e.Status) >= 400);
+        if (errorCount != ErrorFixtures.Count)
+        {
+            throw new InvalidOperationException(
+                $"error fixture count = {errorCount}, want {ErrorFixtures.Count} explicit expectations");
+        }
         foreach (var e in entries)
         {
-            yield return new object[] { e.OperationId, e.ExampleName, Path.Combine(root, e.File) };
+            yield return new object[] { e.OperationId, e.ExampleName, Path.Combine(root, e.File), e };
         }
+    }
+
+    private static void AssertError(ConformanceEntry entry, string fixturePath)
+    {
+        var key = $"{entry.OperationId}/{entry.ExampleName}";
+        if (!ErrorFixtures.TryGetValue(key, out var expected))
+        {
+            throw new InvalidOperationException($"no error expectation mapped for {key}");
+        }
+
+        Assert.Equal(expected.Status, int.Parse(entry.Status));
+        var actualHeaders = entry.Headers ?? new Dictionary<string, string>();
+        Assert.Equal(expected.Headers.Count, actualHeaders.Count);
+        foreach (var pair in expected.Headers)
+        {
+            Assert.True(actualHeaders.TryGetValue(pair.Key, out var value), $"{key}: missing header {pair.Key}");
+            Assert.Equal(pair.Value, value);
+        }
+
+        using var body = JsonDocument.Parse(File.ReadAllText(fixturePath));
+        var root = body.RootElement;
+        Assert.Equal(4, root.EnumerateObject().Count());
+        Assert.Equal(expected.Status, root.GetProperty("status").GetInt32());
+        Assert.Equal(expected.Code, root.GetProperty("code").GetInt32());
+        Assert.Equal(expected.Message, root.GetProperty("message").GetString());
+        Assert.Equal(expected.MoreInfo, root.GetProperty("more_info").GetString());
     }
 
     [CorpusTheory]
     [MemberData(nameof(LoadEntries))]
-    public void TwilioFixtureConforms(string opId, string exampleName, string fixturePath)
+    public void TwilioFixtureConforms(string opId, string exampleName, string fixturePath,
+        ConformanceEntry? entry)
     {
         _ = exampleName; // surfaced via theory display name only
-        if (opId == FixturesUnsetSentinel)
+        if (opId == FixturesUnsetSentinel || entry is null)
         {
             throw new InvalidOperationException("Private fixture corpus is not mounted.");
+        }
+        if (int.Parse(entry.Status) >= 400)
+        {
+            AssertError(entry, fixturePath);
+            return;
         }
         if (SkipOps.Contains(opId))
         {
