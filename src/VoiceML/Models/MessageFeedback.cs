@@ -29,15 +29,14 @@ public sealed record MessageFeedback
     [JsonPropertyName("uri")] public string? Uri { get; init; }
 }
 
-/// <summary>Body for <c>POST /Messages/{Sid}/Feedback.json</c>. Any value other than
-/// <see cref="VoiceML.MessageFeedbackOutcome.Confirmed"/> — including an omitted value —
-/// is echoed back as <c>unconfirmed</c>; feedback is not persisted.</summary>
+/// <summary>Body for <c>POST /Messages/{Sid}/Feedback.json</c>. <see cref="Outcome"/> is
+/// required and must be <see cref="VoiceML.MessageFeedbackOutcome.Confirmed"/> or
+/// <see cref="VoiceML.MessageFeedbackOutcome.Unconfirmed"/>; feedback is not persisted.</summary>
 public sealed record CreateMessageFeedbackRequest : IFormSerializable
 {
-    /// <summary>Delivery outcome — <see cref="VoiceML.MessageFeedbackOutcome.Confirmed"/> or
-    /// <see cref="VoiceML.MessageFeedbackOutcome.Unconfirmed"/>. Optional: omitted values are
-    /// treated as <c>unconfirmed</c>.</summary>
-    public string? Outcome { get; init; }
+    /// <summary>Required delivery outcome — <see cref="VoiceML.MessageFeedbackOutcome.Confirmed"/>
+    /// or <see cref="VoiceML.MessageFeedbackOutcome.Unconfirmed"/>.</summary>
+    public required string Outcome { get; init; }
 
     /// <inheritdoc/>
     public IEnumerable<KeyValuePair<string, string?>> ToForm()

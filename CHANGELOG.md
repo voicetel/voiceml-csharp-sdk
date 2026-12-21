@@ -2,6 +2,20 @@
 
 All notable changes are recorded here in Keep a Changelog format.
 
+## [0.9.11] - 2026-12-21
+
+Targets API spec 0.9.11 (fixture SHA-256 `0798892b7ac90024f68c43adc7adc6c8dd978e2b44e5ef2cd51d76491e1dc3c0`, 346 operations), including the 0.9.10 Message Feedback contract update.
+
+### Added
+
+- `UpdateCallRequest.TimeLimit`: re-arms the call's maximum duration from answer; `-1` removes the cap.
+- `CreateParticipantRequest.Byoc`: BYOC trunk SID used when `To` is a telephone number.
+
+### Changed
+
+- `CreateMessageFeedbackRequest.Outcome` is now a required property (was optional). Message Feedback create answers 200; a missing or invalid outcome is rejected by the API (400/70002 or 400/20001), and an unknown message is 400/code 0.
+- Documentation updates for Call `Byoc`/`AsyncAmd` and Stream/Siprec/Transcription `Track`.
+
 ## [0.9.9] - 2026-12-20
 
 Targets API spec 0.9.9 (canonical fixture SHA-256 `436308bed369364bf8deba787242193a29ca9fb3d9ad7893f2cc342f031d0194`, 346 operations). The only SDK-visible change from 0.9.8 is a new `Trim` request field on the REST recording-create surface.

@@ -89,9 +89,10 @@ public sealed class MessagesResource : ResourceBase
     public MessageMediaResource Media(string messageSid) => new(Transport, messageSid);
 
     /// <summary>Submit delivery feedback for a message
-    /// (<c>POST /2010-04-01/Accounts/{AccountSid}/Messages/{Sid}/Feedback.json</c>). Any
-    /// outcome other than <see cref="VoiceML.MessageFeedbackOutcome.Confirmed"/> — including
-    /// an omitted one — is echoed back as <c>unconfirmed</c>; feedback is not persisted.</summary>
+    /// (<c>POST /2010-04-01/Accounts/{AccountSid}/Messages/{Sid}/Feedback.json</c>).
+    /// <see cref="CreateMessageFeedbackRequest.Outcome"/> is required and must be
+    /// <see cref="VoiceML.MessageFeedbackOutcome.Confirmed"/> or
+    /// <see cref="VoiceML.MessageFeedbackOutcome.Unconfirmed"/>; feedback is not persisted.</summary>
     public async Task<MessageFeedback> CreateFeedbackAsync(string messageSid, CreateMessageFeedbackRequest request, CancellationToken ct = default)
     {
         var result = await Transport.SendAsync<MessageFeedback>(
@@ -99,7 +100,7 @@ public sealed class MessagesResource : ResourceBase
             Path("Messages", messageSid, "Feedback"),
             formBody: request.ToForm(),
             idempotencyKey: true, ct: ct).ConfigureAwait(false);
-        return result ?? throw new ApiException("empty body on POST /Messages/{sid}/Feedback", 201);
+        return result ?? throw new ApiException("empty body on POST /Messages/{sid}/Feedback", 200);
     }
 
     /// <summary>Delete a message resource from the account's store.</summary>

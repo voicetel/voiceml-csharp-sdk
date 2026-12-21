@@ -297,6 +297,9 @@ public sealed record CreateParticipantRequest : IFormSerializable
     /// <summary>Destination number for the outbound leg.</summary>
     public required string To { get; init; }
 
+    /// <summary>BYOC trunk SID used when <see cref="To"/> is a telephone number.</summary>
+    public string? Byoc { get; init; }
+
     /// <summary>SID of the participant this coach can speak to.</summary>
     public string? CallSidToCoach { get; init; }
 
@@ -414,6 +417,7 @@ public sealed record CreateParticipantRequest : IFormSerializable
     {
         yield return new("From", From);
         yield return new("To", To);
+        yield return new("Byoc", Byoc);
         yield return new("CallSidToCoach", CallSidToCoach);
         yield return new("ClientNotificationUrl", ClientNotificationUrl);
         yield return new("Coaching", FormHelpers.BoolStr(Coaching));

@@ -304,6 +304,9 @@ public sealed record UpdateCallRequest : IFormSerializable
     /// <summary>Status-callback events to subscribe to.</summary>
     public List<string>? StatusCallbackEvent { get; init; }
 
+    /// <summary>Re-arms the call's maximum duration from answer; <c>-1</c> removes the cap.</summary>
+    public int? TimeLimit { get; init; }
+
     /// <inheritdoc/>
     public IEnumerable<KeyValuePair<string, string?>> ToForm()
     {
@@ -322,6 +325,7 @@ public sealed record UpdateCallRequest : IFormSerializable
                 yield return new("StatusCallbackEvent", ev);
             }
         }
+        yield return new("TimeLimit", TimeLimit?.ToString());
     }
 }
 
