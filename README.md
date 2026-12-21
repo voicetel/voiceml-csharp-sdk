@@ -2,8 +2,8 @@
 
 Official asynchronous .NET client for VoiceML, VoiceTel's Twilio-compatible voice and messaging API.
 
-- SDK version **0.9.11** (API spec 0.9.11). Targets **.NET 10**; .NET 8 support ended on 2026-11-10 and is no longer packaged.
-- **Verified source snapshot:** at [`764fa29`](https://github.com/voicetel/voiceml-csharp-sdk/commit/764fa29a114ba1284fc1bce56ca8d1002c605761), the committed public-spec contract tests exercise **346 of 346 operations** in the vendored OpenAPI 0.9.11 document through mocked HTTP, including host routing, authentication, request keys, required parameters, the `Idempotency-Key` header and nullable responses.
+- SDK version **0.9.12** (API spec 0.9.12). Targets **.NET 10**; .NET 8 support ended on 2026-11-10 and is no longer packaged.
+- **Public-spec contract coverage:** the contract tests exercise **349 of 349 operations** in the vendored OpenAPI 0.9.12 document through mocked HTTP, including host routing, authentication, request keys, required parameters, the `Idempotency-Key` header and nullable responses.
 - **Offline conformance:** **229/229 fixtures** pass on .NET 10 (224 successful responses plus 5 error responses). The five error fixtures are not complete error coverage, and these offline results do not establish live runtime parity.
 - Typed resources, nullable reference annotations, cancellation tokens and lazy asynchronous pagination. Future response enum values are retained as strings and unknown response fields are ignored.
 - [API documentation](https://voicetel.com/docs/api/v0.9/voiceml/) · [Source](https://github.com/voicetel/voiceml-csharp-sdk) · [Changes](CHANGELOG.md)
@@ -96,7 +96,7 @@ Recording audio and archive downloads authenticate their first API request, manu
 | `UsageRecords` | List and AllTime, Daily, LastMonth, Monthly, ThisMonth, Today, Yearly, Yesterday windows |
 | `Sip` | Domains, credential lists, access-control lists and mappings; `Registrations.ListAsync` |
 | `RoutesV2` | Inbound processing regions for phone numbers and SIP domains |
-| `VoiceV1` | BYOC trunks, connection policies/targets, IP records, source-IP mappings, dialing permissions |
+| `VoiceV1` | BYOC trunks, connection policies/targets, IP records, source-IP mappings, dialing permissions, archived-call deletion, Calls Day list/fetch |
 | `ConversationsV1` | Conversations, messages, participants, receipts, webhooks, users, roles, credentials, configuration and service-scoped resources |
 | `MessagingV1.Services` | Messaging Services and `PhoneNumbers(serviceSid)` sender-pool list/create/fetch/delete |
 | `AssistantsV1` | Assistants, tools, knowledge/chunks/status, sessions/messages, feedback and policies |

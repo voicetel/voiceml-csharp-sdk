@@ -2,6 +2,15 @@
 
 All notable changes are recorded here in Keep a Changelog format.
 
+## [0.9.12] - 2026-12-21
+
+Targets API spec 0.9.12 (final canonical snapshot SHA-256 `3cb336e0cd924800f115af7d96371df3162a150b580ff4475e35befb3206d139`, 349 operations; vendored fixture SHA-256 `d299809f96895bc2a831743a2c59c25be10fb8401fc56da37ed0ef303f539117`).
+
+### Added
+
+- `VoiceV1.ArchivedCalls.DeleteAsync(date, sid)` for `DELETE /v1/Archives/{Date}/Calls/{Sid}`. It deletes an archived call from Bulk Export without deleting the live Voice API call record; unknown calls and repeated deletion return 204.
+- `VoiceV1.ExportDays.ListAsync()` and `FetchAsync(day)` for listing and downloading Calls Day gzip JSON-lines files from Bulk Export.
+
 ## [0.9.11] - 2026-12-21
 
 Targets API spec 0.9.11 (fixture SHA-256 `0798892b7ac90024f68c43adc7adc6c8dd978e2b44e5ef2cd51d76491e1dc3c0`, 346 operations), including the 0.9.10 Message Feedback contract update.
