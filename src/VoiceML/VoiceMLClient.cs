@@ -52,7 +52,7 @@ public sealed class VoiceMLClient : IDisposable
     public RoutesV2Resource RoutesV2 { get; }
 
     /// <summary>Twilio Voice v1 — BYOC trunks, connection policies + targets, IpRecords,
-    /// SourceIpMappings, and DialingPermissions Settings.</summary>
+    /// SourceIpMappings, DialingPermissions Settings, archived-call deletion, and Calls Day exports.</summary>
     public VoiceV1Resource VoiceV1 { get; }
 
     /// <summary>Twilio Conversations v1 — Conversations, Messages, Participants, Webhooks,

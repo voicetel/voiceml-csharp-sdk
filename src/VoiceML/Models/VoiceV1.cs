@@ -33,6 +33,32 @@ public sealed record VoiceV1Meta
 
 // ---- Response shapes -------------------------------------------------------
 
+/// <summary>A Calls Day file available from Bulk Export.</summary>
+public sealed record VoiceV1ExportDay
+{
+    /// <summary>UTC day of the calls in the file, <c>YYYY-MM-DD</c>.</summary>
+    [JsonPropertyName("day")] public string Day { get; init; } = "";
+    /// <summary>Size of the gzip JSON-lines file in bytes.</summary>
+    [JsonPropertyName("size")] public long Size { get; init; }
+    /// <summary>Timestamp when the export was created, when supplied.</summary>
+    [JsonPropertyName("create_date")] public string? CreateDate { get; init; }
+    /// <summary>Human-readable export name, when supplied.</summary>
+    [JsonPropertyName("friendly_name")] public string? FriendlyName { get; init; }
+    /// <summary>Export resource type; Calls Day files use <c>Calls</c>.</summary>
+    [JsonPropertyName("resource_type")] public string ResourceType { get; init; } = "";
+    /// <summary>Presigned download URL, when supplied by the API.</summary>
+    [JsonPropertyName("redirect_to")] public string? RedirectTo { get; init; }
+}
+
+/// <summary>Page of Calls Day export resources.</summary>
+public sealed record VoiceV1ExportDayList : IV1PagedList
+{
+    /// <summary>Calls Day files in this page.</summary>
+    [JsonPropertyName("days")] public List<VoiceV1ExportDay> Days { get; init; } = new();
+    /// <summary>Pagination metadata.</summary>
+    [JsonPropertyName("meta")] public VoiceV1Meta? Meta { get; init; }
+}
+
 /// <summary>An allowed source IP for Voice v1 — <c>IL…</c>. Maps to a <see cref="VoiceV1SourceIpMapping"/>
 /// for inbound call routing.</summary>
 public sealed record VoiceV1IpRecord

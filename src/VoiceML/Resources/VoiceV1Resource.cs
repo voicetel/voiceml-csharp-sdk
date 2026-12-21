@@ -7,9 +7,10 @@ using VoiceML.Models;
 namespace VoiceML.Resources;
 
 /// <summary>Top-level <c>/v1/*</c> Voice surface — Twilio Voice v1 (BYOC, connection
-/// policies, source-IP routing, dialing-permissions settings). Six sub-resources:
+/// policies, source-IP routing, dialing-permissions settings). Eight sub-resources:
 /// <see cref="IpRecords"/>, <see cref="SourceIpMappings"/>, <see cref="ByocTrunks"/>,
-/// <see cref="ConnectionPolicies"/>, <see cref="Settings"/>.
+/// <see cref="ConnectionPolicies"/>, <see cref="Settings"/>, <see cref="DialingPermissions"/>,
+/// <see cref="ArchivedCalls"/>, and <see cref="ExportDays"/>.
 /// <para>The <c>/v1/</c> namespace bypasses the <c>/2010-04-01/Accounts/{Sid}/</c>
 /// prefix used by the rest of the SDK — account resolves from HTTP Basic auth.</para>
 /// </summary>
@@ -27,6 +28,10 @@ public sealed class VoiceV1Resource
     public VoiceV1SettingsResource Settings { get; }
     /// <summary>List countries, high-risk prefixes, and bulk dialing-permission updates.</summary>
     public VoiceV1DialingPermissionsResource DialingPermissions { get; }
+    /// <summary>Delete archived call records from Bulk Export.</summary>
+    public VoiceV1ArchivedCallsResource ArchivedCalls { get; }
+    /// <summary>List and fetch Calls Day files from Bulk Export.</summary>
+    public VoiceV1ExportDaysResource ExportDays { get; }
 
     internal VoiceV1Resource(Transport transport)
     {
@@ -36,6 +41,8 @@ public sealed class VoiceV1Resource
         ConnectionPolicies = new VoiceV1ConnectionPoliciesResource(transport);
         Settings = new VoiceV1SettingsResource(transport);
         DialingPermissions = new VoiceV1DialingPermissionsResource(transport);
+        ArchivedCalls = new VoiceV1ArchivedCallsResource(transport);
+        ExportDays = new VoiceV1ExportDaysResource(transport);
     }
 }
 
@@ -339,5 +346,71 @@ public sealed class VoiceV1SettingsResource
         var r = await _transport.SendAsync<VoiceV1DialingPermissionsSettings>(HttpMethod.Post,
             "/v1/Settings", formBody: request.ToForm(), ct: ct).ConfigureAwait(false);
         return r ?? throw new ApiException("empty body on POST /v1/Settings", 202);
+    }
+}
+
+/// <summary>Operations on archived call records under <c>/v1/Archives</c>.</summary>
+public sealed class VoiceV1ArchivedCallsResource
+{
+    private readonly Transport _transport;
+
+    internal VoiceV1ArchivedCallsResource(Transport transport) { _transport = transport; }
+
+    /// <summary>Delete an archived call record from Bulk Export. This does not delete the
+    /// live Voice API call record. Unknown calls and repeated deletion are idempotent 204
+    /// responses.</summary>
+    /// <param name="date">The date of the call in UTC, <c>YYYY-MM-DD</c>.</param>
+    /// <param name="sid">The Twilio-provided Call SID to delete from Bulk Export.</param>
+    /// <param name="ct">Cancellation token.</param>
+    public Task DeleteAsync(string date, string sid, CancellationToken ct = default) =>
+        _transport.SendNoContentAsync(HttpMethod.Delete,
+            $"/v1/Archives/{PathSegment.Encode(date)}/Calls/{PathSegment.Encode(sid)}", ct: ct);
+}
+
+/// <summary>Operations on Calls Day files under <c>/v1/Exports/Calls/Days</c>.</summary>
+public sealed class VoiceV1ExportDaysResource
+{
+    private readonly Transport _transport;
+
+    internal VoiceV1ExportDaysResource(Transport transport) { _transport = transport; }
+
+    /// <summary>Fetch the /v1 page a list response links to next, following its
+    /// <see cref="VoiceV1Meta.NextPageUrl"/> verbatim — but only when its scheme and host
+    /// equal the configured product host. Returns <c>null</c> when <paramref name="page"/> is
+    /// the last one.</summary>
+    public Task<T?> NextPageAsync<T>(T page, CancellationToken ct = default) where T : class, IV1PagedList
+        => string.IsNullOrEmpty(page.Meta?.NextPageUrl)
+            ? Task.FromResult<T?>(null)
+            : _transport.SendV1NextPageAsync<T>(page.Meta!.NextPageUrl!, ct);
+
+    /// <summary>List exported Calls Day files.</summary>
+    public async Task<VoiceV1ExportDayList> ListAsync(CancellationToken ct = default)
+    {
+        return await _transport.SendAsync<VoiceV1ExportDayList>(HttpMethod.Get,
+            "/v1/Exports/Calls/Days", ct: ct).ConfigureAwait(false)
+            ?? new VoiceV1ExportDayList();
+    }
+
+    /// <summary>Fetch a Calls Day gzip JSON-lines file. The endpoint redirects to a presigned
+    /// URL; the SDK follows it with the same credential-stripping and downgrade protections as
+    /// other archive downloads.</summary>
+    /// <param name="day">The UTC day of the exported Calls file, <c>YYYY-MM-DD</c>.</param>
+    /// <param name="ct">Cancellation token.</param>
+    public async Task<ExportArchive> FetchAsync(string day, CancellationToken ct = default)
+    {
+        var (_, bytes, _, contentHeaders, viaRedirect) = await _transport.FetchBytesAsync(
+            $"/v1/Exports/Calls/Days/{PathSegment.Encode(day)}", ct: ct).ConfigureAwait(false);
+        var contentType = "application/octet-stream";
+        if (contentHeaders.ContentType is { } header)
+        {
+            contentType = header.MediaType ?? contentType;
+        }
+        return new ExportArchive
+        {
+            Date = day,
+            Content = bytes,
+            ContentType = contentType,
+            ViaRedirect = viaRedirect,
+        };
     }
 }

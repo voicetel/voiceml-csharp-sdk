@@ -153,7 +153,7 @@ public sealed class SpecContractTests
             .Select(o => o.Value.GetProperty("operationId").GetString()!).ToHashSet();
         Assert.True(expected.SetEquals(_covered), "Uncovered operations: " + string.Join(", ", expected.Except(_covered)));
         _output.WriteLine($"Spec contract coverage: {_covered.Count}/{expected.Count}; nullable payload = {nullPayload}");
-        Assert.Equal(346, _covered.Count);
+        Assert.Equal(349, _covered.Count);
         var declaringKey = _document.RootElement.GetProperty("paths").EnumerateObject()
             .SelectMany(p => p.Value.EnumerateObject()
                 .Where(o => o.Value.ValueKind == JsonValueKind.Object && o.Value.TryGetProperty("operationId", out _))
