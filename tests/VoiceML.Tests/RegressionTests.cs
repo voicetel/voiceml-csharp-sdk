@@ -248,7 +248,7 @@ public sealed class RegressionTests : IDisposable
                + "\"created_at\":\"2026-10-18T00:00:00Z\",\"updated_at\":\"2026-10-18T00:00:00Z\"}",
         }))));
         var alerts = await client.MonitorAlerts.ListAsync(new ListMonitorAlertsParams { PageSize = 25 }, TestContext.Current.CancellationToken);
-        var feedback = await client.Messages.CreateFeedbackAsync("SM0123456789abcdef0123456789abcdef", new CreateMessageFeedbackRequest(), TestContext.Current.CancellationToken);
+        var feedback = await client.Messages.CreateFeedbackAsync("SM0123456789abcdef0123456789abcdef", new CreateMessageFeedbackRequest { Outcome = MessageFeedbackOutcome.Unconfirmed }, TestContext.Current.CancellationToken);
         var rotated = await client.Accounts.RotateKeyAsync(Account, TestContext.Current.CancellationToken);
         var alert = Assert.Single(alerts.Alerts);
         Assert.Equal("11200", alert.ErrorCode);

@@ -2,8 +2,8 @@
 
 Official asynchronous .NET client for VoiceML, VoiceTel's Twilio-compatible voice and messaging API.
 
-- SDK version **0.9.9** (API spec 0.9.9). Targets **.NET 10**; .NET 8 support ended on 2026-11-10 and is no longer packaged.
-- **Verified source snapshot:** at [`03de450`](https://github.com/voicetel/voiceml-csharp-sdk/commit/03de4508f98a544bec9d64fa74157fb821fcda45), the committed public-spec contract tests exercise **346 of 346 operations** in the vendored OpenAPI 0.9.9 document through mocked HTTP, including host routing, authentication, request keys, required parameters, the `Idempotency-Key` header and nullable responses.
+- SDK version **0.9.11** (API spec 0.9.11). Targets **.NET 10**; .NET 8 support ended on 2026-11-10 and is no longer packaged.
+- **Verified source snapshot:** at [`764fa29`](https://github.com/voicetel/voiceml-csharp-sdk/commit/764fa29a114ba1284fc1bce56ca8d1002c605761), the committed public-spec contract tests exercise **346 of 346 operations** in the vendored OpenAPI 0.9.11 document through mocked HTTP, including host routing, authentication, request keys, required parameters, the `Idempotency-Key` header and nullable responses.
 - **Offline conformance:** **229/229 fixtures** pass on .NET 10 (224 successful responses plus 5 error responses). The five error fixtures are not complete error coverage, and these offline results do not establish live runtime parity.
 - Typed resources, nullable reference annotations, cancellation tokens and lazy asynchronous pagination. Future response enum values are retained as strings and unknown response fields are ignored.
 - [API documentation](https://voicetel.com/docs/api/v0.9/voiceml/) · [Source](https://github.com/voicetel/voiceml-csharp-sdk) · [Changes](CHANGELOG.md)
@@ -113,7 +113,7 @@ Incoming phone-number create/update requests expose `SmsUrl`, `SmsMethod`, `SmsF
 
 Calls support `StartTime`, `StartTimeLt`, `StartTimeGt` and the corresponding EndTime filters. Use UTC ISO-8601 timestamps, or `YYYY-MM-DD` for date-only filters. The API does not declare inclusive `StartTimeGte`/`StartTimeLte` request properties. Booleans use lowercase `true`/`false`; lists use repeated form keys; JSON-valued form fields such as `Attributes` take compact JSON strings.
 
-`Messages.CreateFeedbackAsync(messageSid, request)` submits delivery feedback for a message; `Outcome` accepts `confirmed` or `unconfirmed`, and any other value (including none) is echoed as `unconfirmed`.
+`Messages.CreateFeedbackAsync(messageSid, request)` submits delivery feedback for a message; `Outcome` is required and accepts `confirmed` or `unconfirmed`; a missing or invalid outcome is rejected by the API.
 
 ### Account API key rotation
 
