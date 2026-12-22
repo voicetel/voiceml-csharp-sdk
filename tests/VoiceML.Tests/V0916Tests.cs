@@ -238,7 +238,7 @@ public sealed class V0916Tests
             var status = root.GetProperty("components").GetProperty("schemas").GetProperty(name)
                 .GetProperty("properties").GetProperty("status");
             Assert.True(IsNullable(status));
-            Assert.True(status.GetProperty("enum").EnumerateArray().Any(value => value.ValueKind == JsonValueKind.Null));
+            Assert.Contains(status.GetProperty("enum").EnumerateArray(), value => value.ValueKind == JsonValueKind.Null);
         }
 
         var addresses = root.GetProperty("components").GetProperty("schemas").GetProperty("ConversationsV1ConfigAddressList");
@@ -302,7 +302,7 @@ public sealed class V0916Tests
     }
 
     private static string Value(ObservedRequest request, string key) =>
-        Assert.Single(request.Pairs.Where(pair => pair.Key == key)).Value;
+        Assert.Single(request.Pairs, pair => pair.Key == key).Value;
 
     private static string[] Values(ObservedRequest request, string key) =>
         request.Pairs.Where(pair => pair.Key == key).Select(pair => pair.Value).ToArray();
