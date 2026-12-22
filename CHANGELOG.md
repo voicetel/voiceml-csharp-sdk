@@ -2,6 +2,14 @@
 
 All notable changes are recorded here in Keep a Changelog format.
 
+## [0.9.13] - 2026-12-22
+
+Targets API spec 0.9.13 (canonical snapshot SHA-256 `ea1344b9994190cd4c3047341c7a217283b16978b6412d8f56030abd24395612`, 350 operations; vendored fixture SHA-256 `79b6c6271105f9f098c0a331694043863eadebcf0de548618be04c15b71aba82`).
+
+### Added
+
+- `Sip.CredentialLists.CreateProvisionCodeAsync(...)` with `CreateSipProvisionCodeRequest` and `SipProvisionCode` for `POST /2010-04-01/Accounts/{AccountSid}/SIP/CredentialLists/{CredentialListSid}/Credentials/{Sid}/ProvisionCodes.json`. The required `Domain` accepts a bare label or full `<label>.vml.voice.tel` name; the 201 response decodes the single-use code's `PG...` SID, `XXXX-XXXX` value and RFC 3339 expiry. `VoiceMLClient.WithIdempotencyKey(key)` supplies the optional `Idempotency-Key` header.
+
 ## [0.9.12] - 2026-12-21
 
 Targets API spec 0.9.12 (final canonical snapshot SHA-256 `3cb336e0cd924800f115af7d96371df3162a150b580ff4475e35befb3206d139`, 349 operations; vendored fixture SHA-256 `d299809f96895bc2a831743a2c59c25be10fb8401fc56da37ed0ef303f539117`).

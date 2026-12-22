@@ -337,6 +337,15 @@ public sealed class SipCredentialListsResource : ResourceBase
     /// <summary>Delete Credential sip credential lists. Route: SIP, CredentialLists, credentialListSid, Credentials, credentialSid.</summary>
     public Task DeleteCredentialAsync(string credentialListSid, string credentialSid, CancellationToken ct = default) =>
         Transport.SendAsync<object>(HttpMethod.Delete, Path("SIP", "CredentialLists", credentialListSid, "Credentials", credentialSid), ct: ct);
+
+    /// <summary>Mint a single-use, 30-day device provisioning activation code for a SIP Credential.</summary>
+    public async Task<SipProvisionCode> CreateProvisionCodeAsync(string credentialListSid, string credentialSid, CreateSipProvisionCodeRequest request, CancellationToken ct = default)
+    {
+        var r = await Transport.SendAsync<SipProvisionCode>(HttpMethod.Post,
+            Path("SIP", "CredentialLists", credentialListSid, "Credentials", credentialSid, "ProvisionCodes"),
+            formBody: request.ToForm(), idempotencyKey: true, ct: ct).ConfigureAwait(false);
+        return r ?? throw new ApiException("empty provision code POST", 201);
+    }
 }
 
 /// <summary>Operations on <c>/SIP/IpAccessControlLists</c> plus per-list /IpAddresses sub-resource.</summary>
