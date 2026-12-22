@@ -2,6 +2,39 @@
 
 All notable changes are recorded here in Keep a Changelog format.
 
+## [0.9.16] - 2026-12-22
+
+Targets API spec 0.9.16 (canonical snapshot SHA-256 `7c12f4e936b6905174dfcddd998a8d61d9882e025eb0220715269d88f8e8eff1`, 201 paths, 355 operations; vendored fixture SHA-256 `83f186d65a77fd566070c725fceb89ac23855bd47ebb48d4918a760928cefd2e`). Idempotency-key coverage remains 55 operations.
+
+### Added
+
+- Account- and service-scoped Conversation webhook create/update requests accept repeated `Configuration.Filters` and `Configuration.Triggers` values and integer `Configuration.ReplayAfter`, using their dotted form keys.
+
+### Breaking changes
+
+- `ConversationsV1ConfigAddressList.Addresses` is renamed to `AddressConfigurations`, decoded from the required `address_configurations` response array.
+
+### Changed
+
+- Account and service Conversation Message Receipt `Status` fields accept null, matching the response contract.
+- The SIP provisioning-code example is now the valid nine-character `AB23-CDEF`; contract tests also assert its pattern and exact minimum/maximum length.
+
+## [0.9.15] - 2026-12-22
+
+Targets API spec 0.9.15 (201 paths, 355 operations).
+
+### Added
+
+- `ConversationsV1.Services.Scope(serviceSid).Users.Conversations(userSid)` now supports `GetAsync`, `UpdateAsync` and `DeleteAsync` for an individual service User Conversation. `UpdateServiceUserConversationRequest` exposes optional `LastReadMessageIndex`, `LastReadTimestamp` and `NotificationLevel` (`default` or `muted`) form fields.
+
+## [0.9.14] - 2026-12-22
+
+Targets API spec 0.9.14 (200 paths, 352 operations).
+
+### Added
+
+- Account- and service-scoped Conversation Messages expose `GetChannelMetadataAsync(messageSid)`, returning the typed `ConversationsV1ConversationMessageChannelMetadata` response with nullable channel type, data and resource identifiers.
+
 ## [0.9.13] - 2026-12-22
 
 Targets API spec 0.9.13 (canonical snapshot SHA-256 `ea1344b9994190cd4c3047341c7a217283b16978b6412d8f56030abd24395612`, 350 operations; vendored fixture SHA-256 `79b6c6271105f9f098c0a331694043863eadebcf0de548618be04c15b71aba82`).

@@ -34,7 +34,7 @@ public sealed class V0913Tests
             idempotencyKey = request.Headers.TryGetValues("Idempotency-Key", out var values)
                 ? string.Join(",", values)
                 : null;
-            var json = $"{{\"sid\":\"{ProvisionSid}\",\"code\":\"AB12-CD34\"," +
+            var json = $"{{\"sid\":\"{ProvisionSid}\",\"code\":\"AB23-CDEF\"," +
                 "\"expires_at\":\"2027-01-21T10:00:00Z\"}";
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Created)
             {
@@ -66,7 +66,7 @@ public sealed class V0913Tests
         Assert.Equal("acme", form[0].Value);
         Assert.Equal("mint-1", idempotencyKey);
         Assert.Equal(ProvisionSid, code.Sid);
-        Assert.Equal("AB12-CD34", code.Code);
+        Assert.Equal("AB23-CDEF", code.Code);
         Assert.Equal("2027-01-21T10:00:00Z", code.ExpiresAt);
     }
 
@@ -76,7 +76,7 @@ public sealed class V0913Tests
         using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(
             AppContext.BaseDirectory, "Fixtures", "voiceml-openapi.json")));
         var root = document.RootElement;
-        Assert.Equal("0.9.13", root.GetProperty("info").GetProperty("version").GetString());
+        Assert.Equal("0.9.16", root.GetProperty("info").GetProperty("version").GetString());
 
         var post = root.GetProperty("paths")
             .GetProperty("/2010-04-01/Accounts/{AccountSid}/SIP/CredentialLists/{CredentialListSid}/Credentials/{Sid}/ProvisionCodes.json")
@@ -95,8 +95,11 @@ public sealed class V0913Tests
         var schema = root.GetProperty("components").GetProperty("schemas").GetProperty("SipProvisionCode");
         Assert.Equal("^PG[0-9a-f]{32}$", schema.GetProperty("properties").GetProperty("sid")
             .GetProperty("pattern").GetString());
-        Assert.Equal("^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$", schema.GetProperty("properties")
-            .GetProperty("code").GetProperty("pattern").GetString());
+        var code = schema.GetProperty("properties").GetProperty("code");
+        Assert.Equal("AB23-CDEF", code.GetProperty("example").GetString());
+        Assert.Equal("^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$", code.GetProperty("pattern").GetString());
+        Assert.Equal(9, code.GetProperty("minLength").GetInt32());
+        Assert.Equal(9, code.GetProperty("maxLength").GetInt32());
         Assert.Equal("date-time", schema.GetProperty("properties").GetProperty("expires_at")
             .GetProperty("format").GetString());
     }
