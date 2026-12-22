@@ -120,6 +120,17 @@ public sealed record SipCredentialListPage : Page
     [JsonPropertyName("credentials")] public List<SipCredential> Credentials { get; init; } = new();
 }
 
+/// <summary>Single-use device provisioning activation code for one SIP Credential.</summary>
+public sealed record SipProvisionCode
+{
+    /// <summary>Unique provisioning-code SID, prefixed <c>PG</c>.</summary>
+    [JsonPropertyName("sid")] public string Sid { get; init; } = "";
+    /// <summary>Activation code in <c>XXXX-XXXX</c> format. Returned only when provisioned.</summary>
+    [JsonPropertyName("code")] public string Code { get; init; } = "";
+    /// <summary>RFC 3339 timestamp at which the activation code expires.</summary>
+    [JsonPropertyName("expires_at")] public string ExpiresAt { get; init; } = "";
+}
+
 /// <summary>A named bag of CIDR-bound IPs — <c>AL…</c>.</summary>
 public sealed record SipIpAccessControlList
 {
@@ -396,6 +407,18 @@ public sealed record UpdateSipCredentialRequest : IFormSerializable
     public IEnumerable<KeyValuePair<string, string?>> ToForm()
     {
         yield return new("Password", Password);
+    }
+}
+
+/// <summary>Parameters for creating a SIP Credential provisioning activation code.</summary>
+public sealed record CreateSipProvisionCodeRequest : IFormSerializable
+{
+    /// <summary>Bare provisioning label under <c>vml.voice.tel</c>, or the full <c>&lt;label&gt;.vml.voice.tel</c> name.</summary>
+    public required string Domain { get; init; }
+    /// <summary>Render the declared request fields as form pairs; lists use repeated keys and null values are omitted by the transport.</summary>
+    public IEnumerable<KeyValuePair<string, string?>> ToForm()
+    {
+        yield return new("Domain", Domain);
     }
 }
 
