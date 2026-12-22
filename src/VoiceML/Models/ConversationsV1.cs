@@ -98,6 +98,21 @@ public sealed record ConversationsV1ConversationMessageList : IV1PagedList
     [JsonPropertyName("meta")] public VoiceV1Meta? Meta { get; init; }
 }
 
+/// <summary>Provider-specific channel metadata for a Conversation Message.</summary>
+public sealed record ConversationsV1ConversationMessageChannelMetadata
+{
+    /// <summary>SID of the parent Conversation.</summary>
+    [JsonPropertyName("conversation_sid")] public string? ConversationSid { get; init; }
+    /// <summary>Provider-defined channel data, preserved as JSON; null for chat messages.</summary>
+    [JsonPropertyName("data")] public JsonElement? Data { get; init; }
+    /// <summary>SID of the related Message.</summary>
+    [JsonPropertyName("message_sid")] public string? MessageSid { get; init; }
+    /// <summary>Channel type; null for chat messages.</summary>
+    [JsonPropertyName("type")] public string? Type { get; init; }
+    /// <summary>Absolute URL of this channel metadata resource.</summary>
+    [JsonPropertyName("url")] public string? Url { get; init; }
+}
+
 /// <summary>A participant in a Conversation — <c>MB…</c>.</summary>
 public sealed record ConversationsV1ConversationParticipant
 {
@@ -370,8 +385,8 @@ public sealed record ConversationsV1ConfigAddress
 /// <summary>Page of config address resources with continuation metadata.</summary>
 public sealed record ConversationsV1ConfigAddressList : IV1PagedList
 {
-    /// <summary>The returned addresses in this page.</summary>
-    [JsonPropertyName("addresses")] public List<ConversationsV1ConfigAddress> Addresses { get; init; } = new();
+    /// <summary>The returned address configurations in this page.</summary>
+    [JsonPropertyName("address_configurations")] public List<ConversationsV1ConfigAddress> AddressConfigurations { get; init; } = new();
     /// <summary>Pagination metadata; follow next_page_url to fetch the next page.</summary>
     [JsonPropertyName("meta")] public VoiceV1Meta? Meta { get; init; }
 }
@@ -722,7 +737,7 @@ public sealed record UpdateConversationParticipantRequest : IFormSerializable
 /// <summary>Parameters for create conversation scoped webhook request.</summary>
 public sealed record CreateConversationScopedWebhookRequest : IFormSerializable
 {
-    /// <summary>The SIP URI target.</summary>
+    /// <summary>The webhook target type.</summary>
     public required string Target { get; init; }
     /// <summary>URL used for configuration.</summary>
     public string? ConfigurationUrl { get; init; }
@@ -730,6 +745,10 @@ public sealed record CreateConversationScopedWebhookRequest : IFormSerializable
     public string? ConfigurationMethod { get; init; }
     /// <summary>SID of the related Configuration Flow.</summary>
     public string? ConfigurationFlowSid { get; init; }
+    /// <summary>Conversation events sent to a webhook target.</summary>
+    public IReadOnlyList<string>? ConfigurationFilters { get; init; }
+    /// <summary>Words that fire a trigger target when a message is added.</summary>
+    public IReadOnlyList<string>? ConfigurationTriggers { get; init; }
     /// <summary>Message index after which a replaying webhook begins receiving Conversation events.</summary>
     public int? ConfigurationReplayAfter { get; init; }
 
@@ -740,6 +759,20 @@ public sealed record CreateConversationScopedWebhookRequest : IFormSerializable
         yield return new("Configuration.Url", ConfigurationUrl);
         yield return new("Configuration.Method", ConfigurationMethod);
         yield return new("Configuration.FlowSid", ConfigurationFlowSid);
+        if (ConfigurationFilters is not null)
+        {
+            foreach (var filter in ConfigurationFilters)
+            {
+                yield return new("Configuration.Filters", filter);
+            }
+        }
+        if (ConfigurationTriggers is not null)
+        {
+            foreach (var trigger in ConfigurationTriggers)
+            {
+                yield return new("Configuration.Triggers", trigger);
+            }
+        }
         yield return new("Configuration.ReplayAfter", ConfigurationReplayAfter?.ToString());
     }
 }
@@ -753,6 +786,12 @@ public sealed record UpdateConversationScopedWebhookRequest : IFormSerializable
     public string? ConfigurationMethod { get; init; }
     /// <summary>SID of the related Configuration Flow.</summary>
     public string? ConfigurationFlowSid { get; init; }
+    /// <summary>Conversation events sent to a webhook target.</summary>
+    public IReadOnlyList<string>? ConfigurationFilters { get; init; }
+    /// <summary>Words that fire a trigger target when a message is added.</summary>
+    public IReadOnlyList<string>? ConfigurationTriggers { get; init; }
+    /// <summary>Message index after which a replaying webhook begins receiving Conversation events.</summary>
+    public int? ConfigurationReplayAfter { get; init; }
 
     /// <summary>Render the declared request fields as form pairs; lists use repeated keys and null values are omitted by the transport.</summary>
     public IEnumerable<KeyValuePair<string, string?>> ToForm()
@@ -760,6 +799,21 @@ public sealed record UpdateConversationScopedWebhookRequest : IFormSerializable
         yield return new("Configuration.Url", ConfigurationUrl);
         yield return new("Configuration.Method", ConfigurationMethod);
         yield return new("Configuration.FlowSid", ConfigurationFlowSid);
+        if (ConfigurationFilters is not null)
+        {
+            foreach (var filter in ConfigurationFilters)
+            {
+                yield return new("Configuration.Filters", filter);
+            }
+        }
+        if (ConfigurationTriggers is not null)
+        {
+            foreach (var trigger in ConfigurationTriggers)
+            {
+                yield return new("Configuration.Triggers", trigger);
+            }
+        }
+        yield return new("Configuration.ReplayAfter", ConfigurationReplayAfter?.ToString());
     }
 }
 

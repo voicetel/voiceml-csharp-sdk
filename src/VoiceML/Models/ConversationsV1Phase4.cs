@@ -8,7 +8,7 @@ namespace VoiceML.Models;
 // Conversations v1 — Phase 4 service-scoped surface
 // (conversations.twilio.com/v1/Services/{ChatServiceSid}/…)
 //
-// 15 resource families, 48 ops, all isolation-boundary scoped under a chat
+// 15 resource families, 52 ops, all isolation-boundary scoped under a chat
 // service sid (IS…). Field shapes mirror the account-level Conversations v1
 // records but add `chat_service_sid` and live in their own namespace per spec.
 // ===========================================================================
@@ -364,7 +364,7 @@ public sealed record ConversationsV1ServiceParticipantConversationList : IV1Page
     [JsonPropertyName("meta")] public VoiceV1Meta? Meta { get; init; }
 }
 
-/// <summary>Service-scoped per-user view of conversations they belong to (list only).</summary>
+/// <summary>Service-scoped per-user view of conversations they belong to.</summary>
 public sealed record ConversationsV1ServiceUserConversation
 {
     /// <summary>SID of the account that owns this resource.</summary>
@@ -656,7 +656,7 @@ public sealed record UpdateServiceConversationParticipantRequest : IFormSerializ
 /// <summary>Parameters for create service conversation scoped webhook request.</summary>
 public sealed record CreateServiceConversationScopedWebhookRequest : IFormSerializable
 {
-    /// <summary>The SIP URI target.</summary>
+    /// <summary>The webhook target type.</summary>
     public required string Target { get; init; }
     /// <summary>URL used for configuration.</summary>
     public string? ConfigurationUrl { get; init; }
@@ -664,6 +664,12 @@ public sealed record CreateServiceConversationScopedWebhookRequest : IFormSerial
     public string? ConfigurationMethod { get; init; }
     /// <summary>SID of the related Configuration Flow.</summary>
     public string? ConfigurationFlowSid { get; init; }
+    /// <summary>Conversation events sent to a webhook target.</summary>
+    public IReadOnlyList<string>? ConfigurationFilters { get; init; }
+    /// <summary>Words that fire a trigger target when a message is added.</summary>
+    public IReadOnlyList<string>? ConfigurationTriggers { get; init; }
+    /// <summary>Message index after which a replaying webhook begins receiving Conversation events.</summary>
+    public int? ConfigurationReplayAfter { get; init; }
 
     /// <summary>Render the declared request fields as form pairs; lists use repeated keys and null values are omitted by the transport.</summary>
     public IEnumerable<KeyValuePair<string, string?>> ToForm()
@@ -672,6 +678,21 @@ public sealed record CreateServiceConversationScopedWebhookRequest : IFormSerial
         yield return new("Configuration.Url", ConfigurationUrl);
         yield return new("Configuration.Method", ConfigurationMethod);
         yield return new("Configuration.FlowSid", ConfigurationFlowSid);
+        if (ConfigurationFilters is not null)
+        {
+            foreach (var filter in ConfigurationFilters)
+            {
+                yield return new("Configuration.Filters", filter);
+            }
+        }
+        if (ConfigurationTriggers is not null)
+        {
+            foreach (var trigger in ConfigurationTriggers)
+            {
+                yield return new("Configuration.Triggers", trigger);
+            }
+        }
+        yield return new("Configuration.ReplayAfter", ConfigurationReplayAfter?.ToString());
     }
 }
 
@@ -684,6 +705,12 @@ public sealed record UpdateServiceConversationScopedWebhookRequest : IFormSerial
     public string? ConfigurationMethod { get; init; }
     /// <summary>SID of the related Configuration Flow.</summary>
     public string? ConfigurationFlowSid { get; init; }
+    /// <summary>Conversation events sent to a webhook target.</summary>
+    public IReadOnlyList<string>? ConfigurationFilters { get; init; }
+    /// <summary>Words that fire a trigger target when a message is added.</summary>
+    public IReadOnlyList<string>? ConfigurationTriggers { get; init; }
+    /// <summary>Message index after which a replaying webhook begins receiving Conversation events.</summary>
+    public int? ConfigurationReplayAfter { get; init; }
 
     /// <summary>Render the declared request fields as form pairs; lists use repeated keys and null values are omitted by the transport.</summary>
     public IEnumerable<KeyValuePair<string, string?>> ToForm()
@@ -691,6 +718,21 @@ public sealed record UpdateServiceConversationScopedWebhookRequest : IFormSerial
         yield return new("Configuration.Url", ConfigurationUrl);
         yield return new("Configuration.Method", ConfigurationMethod);
         yield return new("Configuration.FlowSid", ConfigurationFlowSid);
+        if (ConfigurationFilters is not null)
+        {
+            foreach (var filter in ConfigurationFilters)
+            {
+                yield return new("Configuration.Filters", filter);
+            }
+        }
+        if (ConfigurationTriggers is not null)
+        {
+            foreach (var trigger in ConfigurationTriggers)
+            {
+                yield return new("Configuration.Triggers", trigger);
+            }
+        }
+        yield return new("Configuration.ReplayAfter", ConfigurationReplayAfter?.ToString());
     }
 }
 
@@ -770,6 +812,25 @@ public sealed record UpdateServiceUserRequest : IFormSerializable
         yield return new("FriendlyName", FriendlyName);
         yield return new("Attributes", Attributes);
         yield return new("RoleSid", RoleSid);
+    }
+}
+
+/// <summary>Parameters for update service user conversation request.</summary>
+public sealed record UpdateServiceUserConversationRequest : IFormSerializable
+{
+    /// <summary>Index of the most recent message marked as read by this user.</summary>
+    public int? LastReadMessageIndex { get; init; }
+    /// <summary>Timestamp when this user last updated its read position.</summary>
+    public string? LastReadTimestamp { get; init; }
+    /// <summary>Per-user Conversation notification preference: default or muted.</summary>
+    public string? NotificationLevel { get; init; }
+
+    /// <summary>Render the declared request fields as form pairs; null values are omitted by the transport.</summary>
+    public IEnumerable<KeyValuePair<string, string?>> ToForm()
+    {
+        yield return new("LastReadMessageIndex", LastReadMessageIndex?.ToString());
+        yield return new("LastReadTimestamp", LastReadTimestamp);
+        yield return new("NotificationLevel", NotificationLevel);
     }
 }
 

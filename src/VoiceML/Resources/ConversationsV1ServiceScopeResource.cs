@@ -10,7 +10,7 @@ namespace VoiceML.Resources;
 // Conversations v1 — Phase 4 service-scoped resources
 // (conversations.twilio.com/v1/Services/{ChatServiceSid}/…)
 //
-// 15 resource families, 48 ops, all isolation-boundary scoped under a chat
+// 15 resource families, 52 ops, all isolation-boundary scoped under a chat
 // service sid (IS…). Surface entry: client.ConversationsV1.Services.Scope(IS…).
 // ===========================================================================
 
@@ -180,6 +180,14 @@ public sealed class ConversationsV1ServiceMessagesScope
         var r = await _transport.SendAsync<ConversationsV1ServiceConversationMessage>(HttpMethod.Get,
             $"{BasePath}/{PathSegment.Encode(messageSid)}", ct: ct).ConfigureAwait(false);
         return r ?? throw new ApiException("empty body on GET .../Messages/{sid}", 200);
+    }
+
+    /// <summary>Fetch a service message's provider-specific channel metadata.</summary>
+    public async Task<ConversationsV1ConversationMessageChannelMetadata> GetChannelMetadataAsync(string messageSid, CancellationToken ct = default)
+    {
+        var r = await _transport.SendAsync<ConversationsV1ConversationMessageChannelMetadata>(HttpMethod.Get,
+            $"{BasePath}/{PathSegment.Encode(messageSid)}/ChannelMetadata", ct: ct).ConfigureAwait(false);
+        return r ?? throw new ApiException("empty body on GET .../Messages/{sid}/ChannelMetadata", 200);
     }
 
     /// <summary>Update service messages. Route: Service Messages Scope.</summary>
@@ -497,12 +505,12 @@ public sealed class ConversationsV1ServiceUsersResource
     public Task DeleteAsync(string sid, CancellationToken ct = default) =>
         _transport.SendAsync<object>(HttpMethod.Delete, $"{BasePath}/{PathSegment.Encode(sid)}", ct: ct);
 
-    /// <summary>Scope to a specific User's <c>/Conversations</c> (UserConversation) sub-resource (service-scoped, list-only).</summary>
+    /// <summary>Scope to a specific User's <c>/Conversations</c> (UserConversation) sub-resource (service-scoped).</summary>
     public ConversationsV1ServiceUserConversationsScope Conversations(string userSid) =>
         new(_transport, _chatServiceSid, userSid);
 }
 
-/// <summary>Operations on <c>/v1/Services/{IS…}/Users/{US…}/Conversations</c> — list-only.</summary>
+/// <summary>Operations on <c>/v1/Services/{IS…}/Users/{US…}/Conversations</c>.</summary>
 public sealed class ConversationsV1ServiceUserConversationsScope
 {
     private readonly Transport _transport;
@@ -535,6 +543,26 @@ public sealed class ConversationsV1ServiceUserConversationsScope
             BasePath, queryParams: p.ToQuery(), ct: ct).ConfigureAwait(false)
             ?? new ConversationsV1ServiceUserConversationList();
     }
+
+    /// <summary>Fetch a user's membership in a service Conversation.</summary>
+    public async Task<ConversationsV1ServiceUserConversation> GetAsync(string conversationSid, CancellationToken ct = default)
+    {
+        var r = await _transport.SendAsync<ConversationsV1ServiceUserConversation>(HttpMethod.Get,
+            $"{BasePath}/{PathSegment.Encode(conversationSid)}", ct: ct).ConfigureAwait(false);
+        return r ?? throw new ApiException("empty body on GET /v1/Services/.../Users/.../Conversations/{sid}", 200);
+    }
+
+    /// <summary>Update a user's read position or notification level in a service Conversation.</summary>
+    public async Task<ConversationsV1ServiceUserConversation> UpdateAsync(string conversationSid, UpdateServiceUserConversationRequest request, CancellationToken ct = default)
+    {
+        var r = await _transport.SendAsync<ConversationsV1ServiceUserConversation>(HttpMethod.Post,
+            $"{BasePath}/{PathSegment.Encode(conversationSid)}", formBody: request.ToForm(), ct: ct).ConfigureAwait(false);
+        return r ?? throw new ApiException("empty body on POST /v1/Services/.../Users/.../Conversations/{sid}", 200);
+    }
+
+    /// <summary>Remove a user from a service Conversation.</summary>
+    public Task DeleteAsync(string conversationSid, CancellationToken ct = default) =>
+        _transport.SendAsync<object>(HttpMethod.Delete, $"{BasePath}/{PathSegment.Encode(conversationSid)}", ct: ct);
 }
 
 // ---- /v1/Services/{IS…}/Bindings (read+delete) ----------------------------

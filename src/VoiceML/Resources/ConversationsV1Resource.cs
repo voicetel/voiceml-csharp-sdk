@@ -161,6 +161,14 @@ public sealed class ConversationsV1MessagesScope
         return r ?? throw new ApiException("empty body on GET .../Messages/{sid}", 200);
     }
 
+    /// <summary>Fetch a message's provider-specific channel metadata.</summary>
+    public async Task<ConversationsV1ConversationMessageChannelMetadata> GetChannelMetadataAsync(string messageSid, CancellationToken ct = default)
+    {
+        var r = await _transport.SendAsync<ConversationsV1ConversationMessageChannelMetadata>(HttpMethod.Get,
+            $"{BasePath}/{PathSegment.Encode(messageSid)}/ChannelMetadata", ct: ct).ConfigureAwait(false);
+        return r ?? throw new ApiException("empty body on GET .../Messages/{sid}/ChannelMetadata", 200);
+    }
+
     /// <summary>Update messages. Route: Messages Scope.</summary>
     public async Task<ConversationsV1ConversationMessage> UpdateAsync(string messageSid, UpdateConversationMessageRequest request, CancellationToken ct = default)
     {
