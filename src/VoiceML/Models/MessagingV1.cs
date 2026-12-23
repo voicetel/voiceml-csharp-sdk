@@ -64,6 +64,10 @@ public sealed record MessagingService
 
     /// <summary>Whether inbound webhooks carry OptOutType for START, STOP and HELP keywords.</summary>
     [JsonPropertyName("advanced_opt_out")] public bool AdvancedOptOut { get; init; }
+    /// <summary>Links to the service's sub-resources.</summary>
+    [JsonPropertyName("links")] public Dictionary<string, string>? Links { get; init; }
+    /// <summary>Whether the service has a registered application-to-person use case.</summary>
+    [JsonPropertyName("us_app_to_person_registered")] public bool? UsAppToPersonRegistered { get; init; }
 }
 
 /// <summary>List envelope for <c>GET /v1/Services</c> on the messaging host.</summary>

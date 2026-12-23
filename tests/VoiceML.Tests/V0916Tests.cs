@@ -15,7 +15,7 @@ using Xunit;
 
 namespace VoiceML.Tests;
 
-/// <summary>Wire and response-shape tests for the OpenAPI 0.9.14-0.9.17 Conversation updates.</summary>
+/// <summary>Wire and response-shape tests for the OpenAPI 0.9.14-0.9.18 Conversation updates.</summary>
 public sealed class V0916Tests
 {
     private const string Account = "AC" + "0123456789abcdef0123456789abcdef";
@@ -201,7 +201,7 @@ public sealed class V0916Tests
         using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(
             AppContext.BaseDirectory, "Fixtures", "voiceml-openapi.json")));
         var root = document.RootElement;
-        Assert.Equal("0.9.17", root.GetProperty("info").GetProperty("version").GetString());
+        Assert.Equal("0.9.18", root.GetProperty("info").GetProperty("version").GetString());
         Assert.Equal(201, root.GetProperty("paths").EnumerateObject().Count());
         var operations = root.GetProperty("paths").EnumerateObject()
             .SelectMany(path => path.Value.EnumerateObject())
