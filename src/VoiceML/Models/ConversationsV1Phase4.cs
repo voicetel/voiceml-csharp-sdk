@@ -905,9 +905,9 @@ public sealed record ListServiceParticipantConversationsParams
 public sealed record ListServiceBindingsParams
 {
     /// <summary>Channel type associated with this binding, such as SMS, WhatsApp or chat.</summary>
-    public string? BindingType { get; init; }
+    public IReadOnlyList<string>? BindingType { get; init; }
     /// <summary>Application-defined user identity.</summary>
-    public string? Identity { get; init; }
+    public IReadOnlyList<string>? Identity { get; init; }
     /// <summary>Requested number of items per page.</summary>
     public int? PageSize { get; init; }
 
@@ -920,8 +920,20 @@ public sealed record ListServiceBindingsParams
     /// <summary>Render the declared filters as query pairs; null values are omitted by the transport.</summary>
     public IEnumerable<KeyValuePair<string, string?>> ToQuery()
     {
-        yield return new("BindingType", BindingType);
-        yield return new("Identity", Identity);
+        if (BindingType is not null)
+        {
+            foreach (var value in BindingType)
+            {
+                yield return new("BindingType", value);
+            }
+        }
+        if (Identity is not null)
+        {
+            foreach (var value in Identity)
+            {
+                yield return new("Identity", value);
+            }
+        }
         yield return new("PageSize", PageSize?.ToString());
         yield return new("Page", Page?.ToString());
         yield return new("PageToken", PageToken);

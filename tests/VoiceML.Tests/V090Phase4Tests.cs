@@ -529,12 +529,14 @@ public class V090Phase4Tests
                 $"https://conversations.voicetel.com/v1/Services/{ChatSvcSid}/Bindings",
                 req.RequestUri!.ToString());
             Assert.Contains("BindingType=apn", req.RequestUri.ToString());
+            Assert.Contains("BindingType=gcm", req.RequestUri.ToString());
             Assert.Contains("Identity=alice", req.RequestUri.ToString());
+            Assert.Contains("Identity=bob", req.RequestUri.ToString());
             return Reply(HttpStatusCode.OK,
                 "{\"bindings\":[], \"meta\":{\"page\":0,\"page_size\":50,\"key\":\"bindings\"}}");
         });
         using var client = NewClient(handler);
-        var list = await client.ConversationsV1.Services.Scope(ChatSvcSid).Bindings.ListAsync(new ListServiceBindingsParams { BindingType = "apn", Identity = "alice" }, TestContext.Current.CancellationToken);
+        var list = await client.ConversationsV1.Services.Scope(ChatSvcSid).Bindings.ListAsync(new ListServiceBindingsParams { BindingType = new[] { "apn", "gcm" }, Identity = new[] { "alice", "bob" } }, TestContext.Current.CancellationToken);
         Assert.Empty(list.Bindings);
     }
 

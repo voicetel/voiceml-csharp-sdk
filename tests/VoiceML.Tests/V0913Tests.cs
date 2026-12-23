@@ -76,7 +76,7 @@ public sealed class V0913Tests
         using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(
             AppContext.BaseDirectory, "Fixtures", "voiceml-openapi.json")));
         var root = document.RootElement;
-        Assert.Equal("0.9.18", root.GetProperty("info").GetProperty("version").GetString());
+        Assert.Equal("0.9.19", root.GetProperty("info").GetProperty("version").GetString());
 
         var post = root.GetProperty("paths")
             .GetProperty("/2010-04-01/Accounts/{AccountSid}/SIP/CredentialLists/{CredentialListSid}/Credentials/{Sid}/ProvisionCodes.json")
