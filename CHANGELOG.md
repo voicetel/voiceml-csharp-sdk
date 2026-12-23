@@ -2,6 +2,19 @@
 
 All notable changes are recorded here in Keep a Changelog format.
 
+## [0.9.17] - 2026-12-22
+
+Built against canonical OpenAPI 0.9.17 (201 paths, 355 operations).
+
+### Changed
+
+- Archive deletion (`DELETE /v1/Archives/{Date}/Calls/{Sid}`) is documented as
+  asynchronous: a 204 acknowledges the deletion and the archive files are
+  rewritten asynchronously. The operation also documents a 503 response when
+  archive deletion is not configured on the deployment.
+- `GET /v1/Exports/Calls/Days` documents a 404 response when the deployment has
+  no exported-day store.
+
 ## [0.9.16] - 2026-12-22
 
 Targets API spec 0.9.16 (canonical snapshot SHA-256 `7c12f4e936b6905174dfcddd998a8d61d9882e025eb0220715269d88f8e8eff1`, 201 paths, 355 operations; vendored fixture SHA-256 `83f186d65a77fd566070c725fceb89ac23855bd47ebb48d4918a760928cefd2e`). Idempotency-key coverage remains 55 operations.

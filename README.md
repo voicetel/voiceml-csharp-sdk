@@ -2,8 +2,8 @@
 
 Official asynchronous .NET client for VoiceML, VoiceTel's Twilio-compatible voice and messaging API.
 
-- SDK version **0.9.16** (API spec 0.9.16). Targets **.NET 10**; .NET 8 support ended on 2026-11-10 and is no longer packaged.
-- **Public-spec contract coverage:** the contract tests exercise **355 of 355 operations** in the vendored OpenAPI 0.9.16 document through mocked HTTP, including host routing, authentication, request keys, required parameters, the `Idempotency-Key` header and nullable responses.
+- SDK version **0.9.17** (API spec 0.9.17). Targets **.NET 10**; .NET 8 support ended on 2026-11-10 and is no longer packaged.
+- **Public-spec contract coverage:** the contract tests exercise **355 of 355 operations** in the vendored OpenAPI 0.9.17 document through mocked HTTP, including host routing, authentication, request keys, required parameters, the `Idempotency-Key` header and nullable responses.
 - **Offline conformance:** **229/229 fixtures** pass on .NET 10 (224 successful responses plus 5 error responses). The five error fixtures are not complete error coverage, and these offline results do not establish live API behavior.
 - Typed resources, nullable reference annotations, cancellation tokens and lazy asynchronous pagination. Future response enum values are retained as strings and unknown response fields are ignored.
 - [API documentation](https://voicetel.com/docs/api/v0.9/voiceml/) · [Source](https://github.com/voicetel/voiceml-csharp-sdk) · [Changes](CHANGELOG.md)
