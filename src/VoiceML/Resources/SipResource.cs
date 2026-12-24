@@ -346,6 +346,11 @@ public sealed class SipCredentialListsResource : ResourceBase
             formBody: request.ToForm(), idempotencyKey: true, ct: ct).ConfigureAwait(false);
         return r ?? throw new ApiException("empty provision code POST", 201);
     }
+
+    /// <summary>Revoke an unused or previously redeemed device provisioning activation code for a SIP Credential.</summary>
+    public Task DeleteProvisionCodeAsync(string credentialListSid, string credentialSid, string provisionCodeSid, CancellationToken ct = default) =>
+        Transport.SendNoContentAsync(HttpMethod.Delete,
+            Path("SIP", "CredentialLists", credentialListSid, "Credentials", credentialSid, "ProvisionCodes", provisionCodeSid), ct: ct);
 }
 
 /// <summary>Operations on <c>/SIP/IpAccessControlLists</c> plus per-list /IpAddresses sub-resource.</summary>
