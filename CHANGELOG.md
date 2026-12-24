@@ -2,6 +2,26 @@
 
 All notable changes are recorded here in Keep a Changelog format.
 
+## [0.9.20] - 2026-12-24
+
+This release includes the canonical 0.9.20 API changes.
+
+### Added
+
+- `Sip.CredentialLists.DeleteProvisionCodeAsync(...)` revokes an unused or
+  previously redeemed provisioning activation code with
+  `DELETE /2010-04-01/Accounts/{AccountSid}/SIP/CredentialLists/{CredentialListSid}/Credentials/{Sid}/ProvisionCodes/{ProvisionCodeSid}.json`.
+  The operation sends no request body, accepts a 204 response and preserves the
+  canonical 401, 404, 429, 500 and 503 error behavior. Revocation does not rotate
+  the SIP password or disconnect a device that already redeemed the code.
+
+### Changed
+
+- Synchronized the vendored public OpenAPI fixture with canonical 0.9.20
+  (canonical snapshot SHA-256 `7f67ea08224056f2c0c42935ed27a88c308690185a56cbe253c75d6408599dda`;
+  vendored fixture SHA-256 `d1db8af1c775f0d4820dc42275024baf17533f60e616cb04aa92a5752fbf0260`),
+  covering 202 paths and 356 operations.
+
 ## [0.9.19] - 2026-12-23
 
 This release includes the canonical 0.9.19 API changes.

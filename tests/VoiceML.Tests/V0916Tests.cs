@@ -15,7 +15,7 @@ using Xunit;
 
 namespace VoiceML.Tests;
 
-/// <summary>Wire and response-shape tests for the OpenAPI 0.9.14-0.9.19 Conversation updates.</summary>
+/// <summary>Wire and response-shape tests for the OpenAPI 0.9.14-0.9.20 Conversation updates.</summary>
 public sealed class V0916Tests
 {
     private const string Account = "AC" + "0123456789abcdef0123456789abcdef";
@@ -201,15 +201,15 @@ public sealed class V0916Tests
         using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(
             AppContext.BaseDirectory, "Fixtures", "voiceml-openapi.json")));
         var root = document.RootElement;
-        Assert.Equal("0.9.19", root.GetProperty("info").GetProperty("version").GetString());
-        Assert.Equal(201, root.GetProperty("paths").EnumerateObject().Count());
+        Assert.Equal("0.9.20", root.GetProperty("info").GetProperty("version").GetString());
+        Assert.Equal(202, root.GetProperty("paths").EnumerateObject().Count());
         var operations = root.GetProperty("paths").EnumerateObject()
             .SelectMany(path => path.Value.EnumerateObject())
             .Where(operation => operation.Value.ValueKind == JsonValueKind.Object &&
                 operation.Value.TryGetProperty("operationId", out _))
             .Select(operation => operation.Value)
             .ToDictionary(operation => operation.GetProperty("operationId").GetString()!);
-        Assert.Equal(355, operations.Count);
+        Assert.Equal(356, operations.Count);
 
         foreach (var id in new[]
         {
