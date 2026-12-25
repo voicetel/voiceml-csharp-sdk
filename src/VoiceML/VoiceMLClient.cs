@@ -51,6 +51,9 @@ public sealed class VoiceMLClient : IDisposable
     /// <summary>Twilio routes/v2 Inbound Processing Region API (SIP domains + phone numbers).</summary>
     public RoutesV2Resource RoutesV2 { get; }
 
+    /// <summary>Voice v2 Recording Configurations CRUD on <c>/v2/Configurations/Recording</c>.</summary>
+    public VoiceV2RecordingConfigurationsResource VoiceV2RecordingConfigurations { get; }
+
     /// <summary>Twilio Voice v1 — BYOC trunks, connection policies + targets, IpRecords,
     /// SourceIpMappings, DialingPermissions Settings, archived-call deletion, and Calls Day exports.</summary>
     public VoiceV1Resource VoiceV1 { get; }
@@ -162,6 +165,7 @@ public sealed class VoiceMLClient : IDisposable
         Messages = new MessagesResource(_transport);
         Sip = new SipResource(_transport);
         RoutesV2 = new RoutesV2Resource(_transport);
+        VoiceV2RecordingConfigurations = new VoiceV2RecordingConfigurationsResource(_transport);
         VoiceV1 = new VoiceV1Resource(voiceTransport);
         ConversationsV1 = new ConversationsV1Resource(conversationsTransport);
         AssistantsV1 = new AssistantsV1Resource(_transport);
