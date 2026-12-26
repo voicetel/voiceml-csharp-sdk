@@ -101,6 +101,35 @@ public sealed class SipDomainsResource : ResourceBase
         return result ?? throw new ApiException("empty body on POST /SIP/Domains/{sid}/Recording", 200);
     }
 
+    /// <summary>Fetch a SIP domain user's voicemail message-waiting counts.</summary>
+    public async Task<SipMessageWaiting> GetMessageWaitingAsync(string domainSid, string username, CancellationToken ct = default)
+    {
+        var result = await Transport.SendAsync<SipMessageWaiting>(
+            HttpMethod.Get,
+            Path("SIP", "Domains", domainSid, "MessageWaiting", username),
+            ct: ct).ConfigureAwait(false);
+        return result ?? throw new ApiException("empty body on GET /SIP/Domains/{sid}/MessageWaiting/{username}", 200);
+    }
+
+    /// <summary>Report a SIP domain user's voicemail message-waiting counts.</summary>
+    public async Task<SipMessageWaiting> UpdateMessageWaitingAsync(
+        string domainSid,
+        string username,
+        UpdateSipMessageWaitingRequest request,
+        CancellationToken ct = default)
+    {
+        var result = await Transport.SendAsync<SipMessageWaiting>(
+            HttpMethod.Post,
+            Path("SIP", "Domains", domainSid, "MessageWaiting", username),
+            formBody: request.ToForm(),
+            ct: ct).ConfigureAwait(false);
+        return result ?? throw new ApiException("empty body on POST /SIP/Domains/{sid}/MessageWaiting/{username}", 200);
+    }
+
+    /// <summary>Forget a SIP domain user's counts and turn the message-waiting lamp off.</summary>
+    public Task DeleteMessageWaitingAsync(string domainSid, string username, CancellationToken ct = default) =>
+        Transport.SendNoContentAsync(HttpMethod.Delete, Path("SIP", "Domains", domainSid, "MessageWaiting", username), ct: ct);
+
     // --- Historical CredentialList mappings ---------------------------------
 
     /// <summary>List Credential List Mappings sip domains. Route: SIP, Domains, domainSid, CredentialListMappings.</summary>

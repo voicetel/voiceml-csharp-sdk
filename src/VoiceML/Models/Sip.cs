@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text.Json.Serialization;
 
 namespace VoiceML.Models;
@@ -246,6 +247,43 @@ public sealed record SipAuthDomainMappingList : Page
 {
     /// <summary>The page of Auth mapping resources. Wire name: <c>contents</c>.</summary>
     [JsonPropertyName("contents")] public List<SipAuthDomainMapping> Contents { get; init; } = new();
+}
+
+/// <summary>Voicemail message-waiting counts for one SIP Domain user (VoiceML extension #833).</summary>
+public sealed record SipMessageWaiting
+{
+    /// <summary>Owning account SID.</summary>
+    [JsonPropertyName("account_sid")] public string AccountSid { get; init; } = "";
+    /// <summary>Owning SIP Domain SID.</summary>
+    [JsonPropertyName("domain_sid")] public string DomainSid { get; init; } = "";
+    /// <summary>SIP username the counts belong to.</summary>
+    [JsonPropertyName("username")] public string Username { get; init; } = "";
+    /// <summary>New voicemail count (0-99999).</summary>
+    [JsonPropertyName("new_messages")] public int NewMessages { get; init; }
+    /// <summary>Old voicemail count (0-99999).</summary>
+    [JsonPropertyName("old_messages")] public int OldMessages { get; init; }
+    /// <summary>True when NewMessages &gt; 0 (the lamp is on).</summary>
+    [JsonPropertyName("messages_waiting")] public bool MessagesWaiting { get; init; }
+    /// <summary>RFC 2822 timestamp of the last update.</summary>
+    [JsonPropertyName("date_updated")] public string DateUpdated { get; init; } = "";
+    /// <summary>Resource URI relative to the API host.</summary>
+    [JsonPropertyName("uri")] public string Uri { get; init; } = "";
+}
+
+/// <summary>Body for reporting a SIP Domain user's message-waiting counts.</summary>
+public sealed record UpdateSipMessageWaitingRequest : IFormSerializable
+{
+    /// <summary>New voicemail count (0-99999); at least one count should be supplied.</summary>
+    public int? NewMessages { get; init; }
+    /// <summary>Old voicemail count (0-99999).</summary>
+    public int? OldMessages { get; init; }
+
+    /// <inheritdoc/>
+    public IEnumerable<KeyValuePair<string, string?>> ToForm()
+    {
+        yield return new("NewMessages", NewMessages?.ToString(CultureInfo.InvariantCulture));
+        yield return new("OldMessages", OldMessages?.ToString(CultureInfo.InvariantCulture));
+    }
 }
 
 // ===========================================================================
