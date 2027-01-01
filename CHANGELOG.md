@@ -2,6 +2,21 @@
 
 All notable changes are recorded here in Keep a Changelog format.
 
+## [0.9.24] - 2027-01-01
+
+This release includes the canonical 0.9.24 API metadata and Balance description corrections.
+
+### Changed
+
+- Synchronized the vendored public OpenAPI fixture with the exact canonical 0.9.24
+  snapshot (JSON and vendored fixture SHA-256 `1b13ef740d5339fbc88f347c3b9e45e3645651fa9f03b093f019736fdc95472d`;
+  canonical YAML SHA-256 `aef2d9858456381e726ab8d5f24386ab0671039efdc06a263770b272042bbe9b`),
+  covering 207 paths and 366 operations.
+- Updated the Balance response descriptions for live carrier-billing values and the
+  `0.00`/`USD` fallback stubs. SDK operations and runtime behavior are unchanged.
+- Kept contract coverage at the existing 364 SDK-supported operations; the canonical
+  snapshot's provider reads and SIP Domain rename field remain snapshot-only.
+
 ## [0.9.22] - 2026-12-26
 
 This release includes the canonical 0.9.22 API changes.

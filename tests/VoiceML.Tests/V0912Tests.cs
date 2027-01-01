@@ -51,16 +51,16 @@ public sealed class V0912Tests
     }
 
     [Fact]
-    public void FixtureContainsArchivedCallOperationTagGroupAndSubstitutedUrls()
+    public void FixtureContainsArchivedCallOperationTagGroupAndCanonicalUrls()
     {
         using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(
             AppContext.BaseDirectory, "Fixtures", "voiceml-openapi.json")));
         var root = document.RootElement;
 
-        Assert.Equal("0.9.22", root.GetProperty("info").GetProperty("version").GetString());
-        Assert.Equal("https://voiceml.voicetel.com",
+        Assert.Equal("0.9.24", root.GetProperty("info").GetProperty("version").GetString());
+        Assert.Equal("__VOICEML_BASE_URL__",
             root.GetProperty("info").GetProperty("contact").GetProperty("url").GetString());
-        Assert.Equal("https://voiceml.voicetel.com",
+        Assert.Equal("__VOICEML_BASE_URL__",
             root.GetProperty("servers")[0].GetProperty("url").GetString());
 
         var delete = root.GetProperty("paths")
