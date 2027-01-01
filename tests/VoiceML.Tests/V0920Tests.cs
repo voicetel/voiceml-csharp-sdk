@@ -102,8 +102,8 @@ public sealed class V0920Tests
         using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(
             AppContext.BaseDirectory, "Fixtures", "voiceml-openapi.json")));
         var root = document.RootElement;
-        Assert.Equal("0.9.22", root.GetProperty("info").GetProperty("version").GetString());
-        Assert.Equal(205, root.GetProperty("paths").EnumerateObject().Count());
+        Assert.Equal("0.9.24", root.GetProperty("info").GetProperty("version").GetString());
+        Assert.Equal(207, root.GetProperty("paths").EnumerateObject().Count());
 
         var path = root.GetProperty("paths").GetProperty(ProvisionCodePath);
         var parameters = path.GetProperty("parameters");

@@ -201,15 +201,15 @@ public sealed class V0916Tests
         using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(
             AppContext.BaseDirectory, "Fixtures", "voiceml-openapi.json")));
         var root = document.RootElement;
-        Assert.Equal("0.9.22", root.GetProperty("info").GetProperty("version").GetString());
-        Assert.Equal(205, root.GetProperty("paths").EnumerateObject().Count());
+        Assert.Equal("0.9.24", root.GetProperty("info").GetProperty("version").GetString());
+        Assert.Equal(207, root.GetProperty("paths").EnumerateObject().Count());
         var operations = root.GetProperty("paths").EnumerateObject()
             .SelectMany(path => path.Value.EnumerateObject())
             .Where(operation => operation.Value.ValueKind == JsonValueKind.Object &&
                 operation.Value.TryGetProperty("operationId", out _))
             .Select(operation => operation.Value)
             .ToDictionary(operation => operation.GetProperty("operationId").GetString()!);
-        Assert.Equal(364, operations.Count);
+        Assert.Equal(366, operations.Count);
 
         foreach (var id in new[]
         {
