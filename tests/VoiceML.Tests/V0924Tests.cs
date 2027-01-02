@@ -9,13 +9,13 @@ namespace VoiceML.Tests;
 public sealed class V0924Tests
 {
     [Fact]
-    public void FixtureIsExactCanonicalSnapshot()
+    public void FixtureIsNormalizedCanonicalSnapshot()
     {
         var path = Path.Combine(AppContext.BaseDirectory, "Fixtures", "voiceml-openapi.json");
         using var document = JsonDocument.Parse(File.ReadAllText(path));
 
-        Assert.Equal("0.9.24", document.RootElement.GetProperty("info").GetProperty("version").GetString());
-        Assert.Equal("1b13ef740d5339fbc88f347c3b9e45e3645651fa9f03b093f019736fdc95472d",
+        Assert.Equal("0.9.25", document.RootElement.GetProperty("info").GetProperty("version").GetString());
+        Assert.Equal("8bbf111270a6b96bef207a575af55cb628ae8202ba4e83ef6baa8f373e0970fc",
             Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))).ToLowerInvariant());
     }
 

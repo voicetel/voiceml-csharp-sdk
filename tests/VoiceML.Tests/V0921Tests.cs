@@ -176,9 +176,9 @@ public sealed class V0921Tests
         using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(
             AppContext.BaseDirectory, "Fixtures", "voiceml-openapi.json")));
         var root = document.RootElement;
-        Assert.Equal("0.9.24", root.GetProperty("info").GetProperty("version").GetString());
+        Assert.Equal("0.9.25", root.GetProperty("info").GetProperty("version").GetString());
         Assert.Equal(207, root.GetProperty("paths").EnumerateObject().Count());
-        Assert.Equal("1b13ef740d5339fbc88f347c3b9e45e3645651fa9f03b093f019736fdc95472d",
+        Assert.Equal("8bbf111270a6b96bef207a575af55cb628ae8202ba4e83ef6baa8f373e0970fc",
             Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
                 File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Fixtures", "voiceml-openapi.json"))))
                 .ToLowerInvariant());
