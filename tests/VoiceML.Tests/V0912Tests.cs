@@ -57,10 +57,10 @@ public sealed class V0912Tests
             AppContext.BaseDirectory, "Fixtures", "voiceml-openapi.json")));
         var root = document.RootElement;
 
-        Assert.Equal("0.9.24", root.GetProperty("info").GetProperty("version").GetString());
-        Assert.Equal("__VOICEML_BASE_URL__",
+        Assert.Equal("0.9.25", root.GetProperty("info").GetProperty("version").GetString());
+        Assert.Equal("https://voiceml.voicetel.com",
             root.GetProperty("info").GetProperty("contact").GetProperty("url").GetString());
-        Assert.Equal("__VOICEML_BASE_URL__",
+        Assert.Equal("https://voiceml.voicetel.com",
             root.GetProperty("servers")[0].GetProperty("url").GetString());
 
         var delete = root.GetProperty("paths")
